@@ -1,0 +1,27 @@
+package se.consid.paddla
+
+import java.io.File
+import javax.xml.parsers.DocumentBuilderFactory
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Test
+
+class StringResourcesTest {
+
+    @Test
+    fun `strings - should have the same keys in all languages - when comparing default and Swedish`() {
+        val default = stringKeys("src/main/res/values/strings.xml")
+        val swedish = stringKeys("src/main/res/values-sv/strings.xml")
+
+        assertFalse("Default strings must not be empty", default.isEmpty())
+        assertEquals(default, swedish)
+    }
+
+    private fun stringKeys(path: String): Set<String> {
+        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(path))
+        val nodes = document.getElementsByTagName("string")
+        return (0 until nodes.length)
+            .map { nodes.item(it).attributes.getNamedItem("name").nodeValue }
+            .toSet()
+    }
+}
