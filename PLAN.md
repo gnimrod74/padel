@@ -26,13 +26,13 @@ Last updated: 2026-12-16
 | 1 | UI mockups | `feature/mockups` | Done, approved, merged (PR #2) | 2026-12-09 | `83db853` |
 | 2 | Project scaffold | `feature/scaffold` | Done, merged (PR #3) | 2026-12-09 | `9024e6b` |
 | 3 | Setup domain | `feature/setup-domain` | Done, merged | 2026-12-16 | `aabfdbe` |
-| 4 | Setup screen | `feature/setup-screen` | Not started | | |
+| 4 | Setup screen | `feature/setup-screen` | Done, not yet pushed | 2026-12-16 | `bb0de4e` |
 | 5 | Round generator and Round screen | `feature/round-generator` | Not started | | |
 | 6 | Scoring, standings and Leaderboard | `feature/scoring-standings` | Not started | | |
 | 7 | Tournament flow and Final standings | `feature/tournament-flow` | Not started | | |
 | 8 | Landscape, localization, hardening | `feature/polish` | Not started | | |
 
-Next up: step 4, Setup screen (waiting for the user's go-ahead).
+Next up: step 5, Round generator and Round screen (waiting for the user's go-ahead).
 
 ## Plan
 Each step ends with something that can be shown or tested. Plan approved 2026-12-09, revised 2026-12-16: each
@@ -136,6 +136,27 @@ pass, short manual test script in `docs/`.
   `TournamentConfig` signature on one line and a few function bodies reformatted.
 - Commits `aabfdbe` and `20e8e49` on `feature/setup-domain`, branched from `main`. Merged into `main` by the user.
 
+### 2026-12-16 - Step 4: Setup screen
+- Compose Setup screen from the mockups: player list with add (Done key or button) and remove, courts, points and
+  rounds steppers, inline messages (duplicate name, players missing, sit-outs per round), Start button enabled only
+  when the setup is valid. English and Swedish strings (including a plural for the sit-out hint).
+- State: `SetupUiState` (pure, holds input and derived values, uses the step 3 validator) and `SetupViewModel`
+  (keeps it across rotation and language change). `AppViewModel` switches to a temporary `RoundPlaceholderScreen`
+  (summary of the setup and a Back button, to be replaced in step 5). No navigation library.
+- Status bar fix: green `AppHeader` behind the status bar with light icons (edge-to-edge).
+- Added AndroidX dependencies (pre-approved): `lifecycle-viewmodel-compose` 2.11.1, Compose `ui-test-junit4` and
+  `ui-test-manifest` (BOM), `androidx.test` runner 1.7.0 and ext-junit 1.3.0. `StringResourcesTest` now also compares
+  plurals.
+- Tests: 32 new unit tests (67 in total) and 7 Compose UI tests in `androidTest` (start gating, messages, remove,
+  steppers, start and back, state survives activity recreation).
+- Verified: `gradlew build ktlintCheck` and `connectedDebugAndroidTest` (7 of 7) successful; on the emulator in English
+  and Swedish, portrait and landscape, duplicate-name error, start and back, rotation keeps state. No app crash in
+  `logcat -b crash`. UI tests need a running emulator: `gradlew.bat connectedDebugAndroidTest` in the user's terminal.
+- A first UI test run failed because the test did not scroll to a stepper before clicking; fixed in the test, not the
+  app.
+- Commit `bb0de4e` on `feature/setup-screen`, branched from `feature/plan-update` (the revised plan is not merged
+  yet, so that branch is the base). Not pushed.
+
 ### 2026-12-16 - Plan revision
 - User asked for the UI screen directly after each domain step. Revised plan approved: steps 4-8 as in the plan
   section above. Step 3 is merged into `main`. Step 4 (Setup screen) is next, waiting for the go-ahead.
@@ -144,7 +165,7 @@ pass, short manual test script in `docs/`.
 ## Open items and notes
 - **Landscape navigation:** the landscape mockups have no Round/Leaderboard navigation. A navigation rail is
   suggested; decide in step 8 (or earlier when step 6 or 7 needs it).
-- **Status bar contrast:** the clock and icons are white on the light background. Fix in step 4.
+- **Status bar contrast:** fixed in step 4 (dark green header behind the status bar, light status bar icons).
 - **Launcher icon:** none yet. Add in step 8.
 - **Duplicate player names** are treated as the same name ignoring case and surrounding whitespace (as in the
   error mockup). Implemented in step 3; confirmed by the user.
@@ -153,6 +174,8 @@ pass, short manual test script in `docs/`.
 - **Running Gradle:** it does not work in the restricted shell used by the assistant (Java `Selector.open()` fails
   with "Unable to establish loopback connection"), so Gradle and the emulator are run in the user's terminal.
   Command: `$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'; .\gradlew.bat build ktlintCheck`.
+  UI tests: start the emulator (`& 'C:\Android\Sdk\emulator\emulator.exe' -avd Medium_Phone_API_37.0`), then
+  `.\gradlew.bat connectedDebugAndroidTest`.
 - **Environment:** Android SDK in `C:\Android\Sdk` (platforms 37.0 and 37.1), emulator AVD
   `Medium_Phone_API_37.0`, SDK path in the git-ignored `local.properties`.
 - **Branches:** `main` contains requirements (PR #1), mockups (PR #2), the scaffold (PR #3) and this file (PR #4).
@@ -163,6 +186,7 @@ Changes to this plan and to project decisions, newest first.
 
 | Date | Change | Reason |
 |------|--------|--------|
+| 2026-12-16 | Step 4: added a temporary placeholder Round screen with a Back button, and `AppViewModel` for screen switching. | Gives Start somewhere to go and lets the setup be edited again while the real Round screen does not exist; the Back button goes away when step 7 enforces FR-6. |
 | 2026-12-16 | Plan revised from 10 to 8 steps: each domain step now includes its screen(s). Old steps 4-6 (domain only) and 7-9 (screens) merged into new steps 4-7; old step 10 became step 8. State is built up per step instead of in one state step; screens switch by `ViewModel` state, no navigation library. | User request, so every step can be tested in the app. |
 | 2026-12-16 | Step 3: chose value ranges (courts 1..players/4, points 1..99, rounds 1..99) and name comparison ignoring case and whitespace. | The requirements left ranges open; confirmed by the user the same day. |
 | 2026-12-15 | Created `PLAN.md` with plan, progress log and this change log. | User request. |

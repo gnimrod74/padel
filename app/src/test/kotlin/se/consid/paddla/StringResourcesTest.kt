@@ -19,9 +19,9 @@ class StringResourcesTest {
 
     private fun stringKeys(path: String): Set<String> {
         val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(File(path))
-        val nodes = document.getElementsByTagName("string")
-        return (0 until nodes.length)
-            .map { nodes.item(it).attributes.getNamedItem("name").nodeValue }
-            .toSet()
+        return listOf("string", "plurals").flatMap { tag ->
+            val nodes = document.getElementsByTagName(tag)
+            (0 until nodes.length).map { "$tag:" + nodes.item(it).attributes.getNamedItem("name").nodeValue }
+        }.toSet()
     }
 }
