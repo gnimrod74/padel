@@ -18,14 +18,14 @@ change log of changes to this plan. Requirements are in [REQUIREMENTS.md](REQUIR
 - Commits use the repo-local git identity set for this project; pushing and pull requests are done by the user.
 
 ## Status overview
-Last updated: 2026-12-15
+Last updated: 2026-12-16
 
 | # | Step | Branch | Status | Date | Commit |
 |---|------|--------|--------|------|--------|
 | 0 | Requirements | `feature/requirements` | Done, merged (PR #1) | 2026-12-02 | `b74fbf5` |
 | 1 | UI mockups | `feature/mockups` | Done, approved, merged (PR #2) | 2026-12-09 | `83db853` |
-| 2 | Project scaffold | `feature/scaffold` | Done, pushed, not yet merged | 2026-12-09 | `9024e6b` |
-| 3 | Setup domain | `feature/setup-domain` | Not started | | |
+| 2 | Project scaffold | `feature/scaffold` | Done, merged (PR #3) | 2026-12-09 | `9024e6b` |
+| 3 | Setup domain | `feature/setup-domain` | Done, not yet pushed | 2026-12-16 | `aabfdbe` |
 | 4 | Round generator | `feature/round-generator` | Not started | | |
 | 5 | Scoring and standings | `feature/scoring-standings` | Not started | | |
 | 6 | Tournament state | `feature/tournament-state` | Not started | | |
@@ -34,7 +34,7 @@ Last updated: 2026-12-15
 | 9 | Leaderboard and final standings | `feature/leaderboard` | Not started | | |
 | 10 | Landscape, localization, hardening | `feature/polish` | Not started | | |
 
-Next up: step 3 (waiting for the user's go-ahead).
+Next up: step 4 (waiting for the user's go-ahead).
 
 ## Plan
 Each step ends with something that can be shown or tested. Plan approved 2026-12-09.
@@ -121,28 +121,43 @@ pass, short manual test script in `docs/`.
 - Commit `9024e6b` on `feature/scaffold`, branched from `main` at the time (before PR #2 was merged). Pushed by
   the user.
 
+### 2026-12-16 - Step 3: Setup domain
+- Package `se.consid.paddla.domain.setup`, pure Kotlin: `Player`, `SetupDefaults` (defaults and limits),
+  `SetupInput`, `PlayerNameValidator`, `SetupValidator`, `SetupError`, `SetupResult`, `TournamentConfig`.
+- Defaults: courts = players / 4 (rounded down), points per match 24, rounds = players - 1. Unset values in
+  `SetupInput` mean "use the default". Errors carry data (index, name, missing count, limits) so the UI can show
+  localized messages.
+- 34 unit tests: valid and blank names, duplicates (case and whitespace), 3/4/5/8/9 players, defaults, overrides,
+  range limits, sit-out counts.
+- A test caught a defect: with no players the derived default rounds (-1) produced a spurious rounds error. Fixed by
+  only range-checking rounds when the user entered a value.
+- Verified: `gradlew build ktlintCheck` successful (35 unit tests in total, 0 failures). ktlint required the
+  `TournamentConfig` signature on one line and a few function bodies reformatted.
+- Commit `aabfdbe` on `feature/setup-domain`, branched from `main`. Not pushed.
+
 ## Open items and notes
 - **Landscape navigation:** the landscape mockups have no Round/Leaderboard navigation. A navigation rail is
   suggested; decide in step 10 (or earlier when step 8 or 9 needs it).
 - **Status bar contrast:** the clock and icons are white on the light background. Fix in step 7.
 - **Launcher icon:** none yet. Add in step 10.
-- **Duplicate player names** are treated as the same name case-insensitively (as in the error mockup). Confirm
-  in step 3.
+- **Duplicate player names** are treated as the same name ignoring case and surrounding whitespace (as in the
+  error mockup). Implemented in step 3; confirmed by the user.
+- **Setup value ranges (step 3, confirmed by the user 2026-12-16):** courts 1..players/4, points per match 1..99, rounds 1..99. Courts
+  cannot exceed what the players fill, so surplus players always sit out rather than courts going unused.
 - **Running Gradle:** it does not work in the restricted shell used by the assistant (Java `Selector.open()` fails
   with "Unable to establish loopback connection"), so Gradle and the emulator are run in the user's terminal.
   Command: `$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'; .\gradlew.bat build ktlintCheck`.
 - **Environment:** Android SDK in `C:\Android\Sdk` (platforms 37.0 and 37.1), emulator AVD
   `Medium_Phone_API_37.0`, SDK path in the git-ignored `local.properties`.
-- **Branches:** `main` contains requirements (PR #1) and mockups (PR #2). `feature/scaffold` is pushed but not
-  merged (it does not yet contain the mockups). This file lives on `feature/plan-doc`.
-- **Next branch:** new step branches should start from `main` once `feature/scaffold` is merged, since steps 3-6
-  need the scaffold.
+- **Branches:** `main` contains requirements (PR #1), mockups (PR #2), the scaffold (PR #3) and this file (PR #4).
+  Step branches start from `main`.
 
 ## Change log
 Changes to this plan and to project decisions, newest first.
 
 | Date | Change | Reason |
 |------|--------|--------|
+| 2026-12-16 | Step 3: chose value ranges (courts 1..players/4, points 1..99, rounds 1..99) and name comparison ignoring case and whitespace. | The requirements left ranges open; confirmed by the user the same day. |
 | 2026-12-15 | Created `PLAN.md` with plan, progress log and this change log. | User request. |
 | 2026-12-09 | Step 2: `compileSdk` set to 37.1 (user installed platform 37.1); minSdk and targetSdk stay 37. | Compose 1.13.1 requires compileSdk 37.1 or later. |
 | 2026-12-09 | Step 2: added `.editorconfig`, `.gitattributes`, `locales_config.xml` and a string-key parity test beyond the original scope. | Needed for ktlint rules, consistent line endings, per-app language support and a meaningful first test. |
