@@ -25,19 +25,18 @@ Last updated: 2026-12-16
 | 0 | Requirements | `feature/requirements` | Done, merged (PR #1) | 2026-12-02 | `b74fbf5` |
 | 1 | UI mockups | `feature/mockups` | Done, approved, merged (PR #2) | 2026-12-09 | `83db853` |
 | 2 | Project scaffold | `feature/scaffold` | Done, merged (PR #3) | 2026-12-09 | `9024e6b` |
-| 3 | Setup domain | `feature/setup-domain` | Done, not yet pushed | 2026-12-16 | `aabfdbe` |
-| 4 | Round generator | `feature/round-generator` | Not started | | |
-| 5 | Scoring and standings | `feature/scoring-standings` | Not started | | |
-| 6 | Tournament state | `feature/tournament-state` | Not started | | |
-| 7 | Setup screen | `feature/setup-screen` | Not started | | |
-| 8 | Round and scoring screen | `feature/round-screen` | Not started | | |
-| 9 | Leaderboard and final standings | `feature/leaderboard` | Not started | | |
-| 10 | Landscape, localization, hardening | `feature/polish` | Not started | | |
+| 3 | Setup domain | `feature/setup-domain` | Done, merged | 2026-12-16 | `aabfdbe` |
+| 4 | Setup screen | `feature/setup-screen` | Not started | | |
+| 5 | Round generator and Round screen | `feature/round-generator` | Not started | | |
+| 6 | Scoring, standings and Leaderboard | `feature/scoring-standings` | Not started | | |
+| 7 | Tournament flow and Final standings | `feature/tournament-flow` | Not started | | |
+| 8 | Landscape, localization, hardening | `feature/polish` | Not started | | |
 
-Next up: step 4 (waiting for the user's go-ahead).
+Next up: step 4, Setup screen (waiting for the user's go-ahead).
 
 ## Plan
-Each step ends with something that can be shown or tested. Plan approved 2026-12-09.
+Each step ends with something that can be shown or tested. Plan approved 2026-12-09, revised 2026-12-16: each
+domain step is followed immediately by its screen(s), so it can be tried out in the app.
 
 ### Step 1 - UI mockups
 HTML sources in `docs/mockups/src/`, rendered to PNG in `docs/mockups/`.
@@ -56,39 +55,41 @@ Pure Kotlin: `Player`, `TournamentConfig` (points per match default 24, rounds d
 override), `SetupValidator` (FR-1..5: non-empty unique names, at least 5 players, value ranges).
 **Verify:** unit tests for valid and invalid names, 4/5/8/9 players, default calculations.
 
-### Step 4 - Round generator
+### Step 4 - Setup screen
+Compose Setup screen from the approved mockups (portrait, Swedish variant, validation error state), wired to
+`SetupValidator`. An AndroidX `SetupViewModel` holds the setup state so it survives rotation and language change
+(NFR-4). Screens are switched by state in the `ViewModel` (no navigation library). Start leads to a placeholder
+Round screen.
+**Demo:** enter players, adjust courts, points and rounds, see validation, press Start.
+**Verify:** unit tests for the `ViewModel`; Compose UI tests; manual check in both orientations and both languages,
+including that input survives rotation.
+
+### Step 5 - Round generator and Round screen
 `RoundGenerator` produces matches (two teams of two per court) and the sitting-out list per round. Avoids repeated
 partners, minimizes repeated opponents, spreads sit-outs evenly (FR-7, FR-8). Small classes: pairing history,
-sit-out rotation, team assignment.
+sit-out rotation, team assignment. Round screen with court cards and the sitting-out list, no score entry yet and
+Next round not gated.
+**Demo:** press Start and page through the generated rounds for 5 to 16 players.
 **Verify:** unit tests over 5..16 players: everyone plays once per round, nobody sits out twice before everyone
-has sat out once, no partner repeats for N-1 rounds when N is a multiple of 4. Sample schedule printout to eyeball.
+has sat out once, no partner repeats for N-1 rounds when N is a multiple of 4; Compose UI tests; manual check.
 
-### Step 5 - Scoring and standings
+### Step 6 - Scoring, standings and Leaderboard
 `MatchResult` (one score entered, the other derived, bounds 0..total), per-player point accumulation, `Standings`
 with ranking and tiebreakers: head-to-head, then points difference, then shared position (FR-10..12, 14, 15).
-**Verify:** unit tests incl. 2-way and 3-way ties and score correction before the next round.
+Score entry and correction on the Round screen, the Next round gate (FR-9), and the Leaderboard screen reachable
+at any time (FR-13).
+**Demo:** enter scores round by round and watch the live ranking.
+**Verify:** unit tests incl. 2-way and 3-way ties and score correction before the next round; Compose UI tests
+for entry, derived score and disabled Next round; manual playthrough.
 
-### Step 6 - Tournament state
-`Tournament` state machine (Setup -> InRound -> Finished), gate for the next round (FR-9), in-memory holder exposed
-through an AndroidX `ViewModel` so state survives rotation and language change (NFR-3, NFR-4).
-**Verify:** unit tests for transitions and the gate; test that state survives a configuration change.
+### Step 7 - Tournament flow and Final standings
+`Tournament` state machine (Setup -> InRound -> Finished) consolidating the state held by the earlier steps, Final
+standings screen (FR-16) and a new-tournament action.
+**Demo:** a complete tournament from start to finish.
+**Verify:** unit tests for the transitions; test that state survives a configuration change; UI tests; manual
+end-to-end runs with 5, 8 and 10 players.
 
-### Step 7 - Setup screen
-Compose UI from the approved mockup, wired to the setup domain and state holder.
-**Demo:** enter players, adjust options, see validation, press Start.
-**Verify:** Compose UI tests; manual check in both orientations and both languages.
-
-### Step 8 - Round and scoring screen
-Court cards, score entry, sit-out list, Next round, score correction.
-**Demo:** play a full tournament by hand, round by round.
-**Verify:** Compose UI tests; manual playthrough.
-
-### Step 9 - Leaderboard and final standings
-Live leaderboard reachable from the round screen, final standings after the last round (FR-13, FR-16).
-**Demo:** a complete tournament start to finish.
-**Verify:** UI tests; manual end-to-end runs with 5, 8 and 10 players.
-
-### Step 10 - Landscape, localization, hardening
+### Step 8 - Landscape, localization, hardening
 Landscape layouts per mockups, complete Swedish translations, process-kill behaviour documented, accessibility
 pass, short manual test script in `docs/`.
 **Verify:** full test suite and ktlint green; manual script run in both languages and orientations.
@@ -133,13 +134,18 @@ pass, short manual test script in `docs/`.
   only range-checking rounds when the user entered a value.
 - Verified: `gradlew build ktlintCheck` successful (35 unit tests in total, 0 failures). ktlint required the
   `TournamentConfig` signature on one line and a few function bodies reformatted.
-- Commit `aabfdbe` on `feature/setup-domain`, branched from `main`. Not pushed.
+- Commits `aabfdbe` and `20e8e49` on `feature/setup-domain`, branched from `main`. Merged into `main` by the user.
+
+### 2026-12-16 - Plan revision
+- User asked for the UI screen directly after each domain step. Revised plan approved: steps 4-8 as in the plan
+  section above. Step 3 is merged into `main`. Step 4 (Setup screen) is next, waiting for the go-ahead.
+- Also on `main`: the CI workflow file and the Gradle toolchain migration, both added by the user.
 
 ## Open items and notes
 - **Landscape navigation:** the landscape mockups have no Round/Leaderboard navigation. A navigation rail is
-  suggested; decide in step 10 (or earlier when step 8 or 9 needs it).
-- **Status bar contrast:** the clock and icons are white on the light background. Fix in step 7.
-- **Launcher icon:** none yet. Add in step 10.
+  suggested; decide in step 8 (or earlier when step 6 or 7 needs it).
+- **Status bar contrast:** the clock and icons are white on the light background. Fix in step 4.
+- **Launcher icon:** none yet. Add in step 8.
 - **Duplicate player names** are treated as the same name ignoring case and surrounding whitespace (as in the
   error mockup). Implemented in step 3; confirmed by the user.
 - **Setup value ranges (step 3, confirmed by the user 2026-12-16):** courts 1..players/4, points per match 1..99, rounds 1..99. Courts
@@ -157,6 +163,7 @@ Changes to this plan and to project decisions, newest first.
 
 | Date | Change | Reason |
 |------|--------|--------|
+| 2026-12-16 | Plan revised from 10 to 8 steps: each domain step now includes its screen(s). Old steps 4-6 (domain only) and 7-9 (screens) merged into new steps 4-7; old step 10 became step 8. State is built up per step instead of in one state step; screens switch by `ViewModel` state, no navigation library. | User request, so every step can be tested in the app. |
 | 2026-12-16 | Step 3: chose value ranges (courts 1..players/4, points 1..99, rounds 1..99) and name comparison ignoring case and whitespace. | The requirements left ranges open; confirmed by the user the same day. |
 | 2026-12-15 | Created `PLAN.md` with plan, progress log and this change log. | User request. |
 | 2026-12-09 | Step 2: `compileSdk` set to 37.1 (user installed platform 37.1); minSdk and targetSdk stay 37. | Compose 1.13.1 requires compileSdk 37.1 or later. |
