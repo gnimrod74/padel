@@ -141,8 +141,8 @@ pass, short manual test script in `docs/`.
 - **Status bar contrast:** the clock and icons are white on the light background. Fix in step 7.
 - **Launcher icon:** none yet. Add in step 10.
 - **Duplicate player names** are treated as the same name ignoring case and surrounding whitespace (as in the
-  error mockup). Implemented in step 3; the user has not objected.
-- **Setup value ranges (step 3, to confirm):** courts 1..players/4, points per match 1..99, rounds 1..99. Courts
+  error mockup). Implemented in step 3; confirmed by the user.
+- **Setup value ranges (step 3, confirmed by the user 2026-12-16):** courts 1..players/4, points per match 1..99, rounds 1..99. Courts
   cannot exceed what the players fill, so surplus players always sit out rather than courts going unused.
 - **Running Gradle:** it does not work in the restricted shell used by the assistant (Java `Selector.open()` fails
   with "Unable to establish loopback connection"), so Gradle and the emulator are run in the user's terminal.
@@ -157,7 +157,7 @@ Changes to this plan and to project decisions, newest first.
 
 | Date | Change | Reason |
 |------|--------|--------|
-| 2026-12-16 | Step 3: chose value ranges (courts 1..players/4, points 1..99, rounds 1..99) and name comparison ignoring case and whitespace. | The requirements left ranges open; to be confirmed by the user. |
+| 2026-12-16 | Step 3: chose value ranges (courts 1..players/4, points 1..99, rounds 1..99) and name comparison ignoring case and whitespace. | The requirements left ranges open; confirmed by the user the same day. |
 | 2026-12-15 | Created `PLAN.md` with plan, progress log and this change log. | User request. |
 | 2026-12-09 | Step 2: `compileSdk` set to 37.1 (user installed platform 37.1); minSdk and targetSdk stay 37. | Compose 1.13.1 requires compileSdk 37.1 or later. |
 | 2026-12-09 | Step 2: added `.editorconfig`, `.gitattributes`, `locales_config.xml` and a string-key parity test beyond the original scope. | Needed for ktlint rules, consistent line endings, per-app language support and a meaningful first test. |
