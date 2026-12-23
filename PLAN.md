@@ -163,16 +163,18 @@ pass, short manual test script in `docs/`.
 - Also on `main`: the CI workflow file and the Gradle toolchain migration, both added by the user.
 
 ### 2026-12-23 - Step 5: Round generator and Round screen
-- Package `se.consid.paddla.domain.round`: `Team`/`Match`/`Round`, `PairingHistory`, `SitOutRotation`,
-  `CircleSchedule`, `OrderOptimizer`, `TeamAssigner`, `RoundGenerator`. Rounds are generated one at a time.
-- When everybody plays, partners follow a circle-method schedule (no repeats for N-1 rounds). With sit-outs,
-  partners and opponents are found by a randomized swap search.
+- Package `se.consid.paddla.domain.round`: `Team`/`Match`/`Round`, `SitOutRotation`, `CircleSchedule`,
+  `PairingCounts`, `ScheduleOptimizer`, `TournamentPlanner`.
+- All rounds are planned at Start: sit-outs first, then simulated annealing over the whole schedule. Repeated
+  partners count before repeated opponents. This replaced a first round-by-round generator, which left opponents
+  uneven (some pairs met 4 times, others never).
 - Round screen with court cards, sitting-out list and Next round (disabled on the last round). `RoundViewModel`
   keeps the rounds across rotation and language change. The placeholder screen is gone; Back to setup remains
   until step 7 and discards the generated rounds.
-- Measured over 20 tournaments per player count (5..16, default courts and rounds): no partner repeats for 5, 6, 8,
-  12, 14, 15 and 16 players, otherwise at most 2 times. Opponents are less even: some pairs meet up to 4 times,
-  others never.
+- Measured over 20 tournaments per player count (5..16, default courts and rounds): no partner was repeated.
+  8 players meet every opponent exactly twice; otherwise pairs typically meet 0..3 or 1..3 times, at most 4.
+- Planning takes about 0.8 s on the emulator (debug build, 8 to 32 players) and runs on the UI thread. Move it
+  off the UI thread if it is noticeable on a phone.
 - Verified: `gradlew build ktlintCheck` and the 10 UI tests successful; screen checked on the emulator in English
   portrait and Swedish landscape.
 
@@ -197,6 +199,7 @@ Changes to this plan and to project decisions, newest first.
 
 | Date | Change | Reason |
 |------|--------|--------|
+| 2026-12-23 | Step 5: all rounds are planned at Start instead of one at a time; FR-9 and FR-12 reworded to "shown". | User request, to reduce uneven opponents. |
 | 2026-12-23 | Gradle builds and unit tests now run in WSL; UI tests run on the Windows emulator from WSL. | Android SDK installed in WSL. |
 | 2026-12-16 | Step 4: added a temporary placeholder Round screen with a Back button, and `AppViewModel` for screen switching. | Gives Start somewhere to go and lets the setup be edited again while the real Round screen does not exist; the Back button goes away when step 7 enforces FR-6. |
 | 2026-12-16 | Plan revised from 10 to 8 steps: each domain step now includes its screen(s). Old steps 4-6 (domain only) and 7-9 (screens) merged into new steps 4-7; old step 10 became step 8. State is built up per step instead of in one state step; screens switch by `ViewModel` state, no navigation library. | User request, so every step can be tested in the app. |

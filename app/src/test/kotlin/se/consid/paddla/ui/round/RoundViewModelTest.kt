@@ -6,10 +6,11 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import se.consid.paddla.domain.round.TournamentPlanner
 import se.consid.paddla.domain.round.config
 
 class RoundViewModelTest {
-    private val viewModel = RoundViewModel(Random(1))
+    private val viewModel = RoundViewModel(TournamentPlanner(Random(1)))
 
     private fun state() = checkNotNull(viewModel.state.value)
 
@@ -27,14 +28,14 @@ class RoundViewModelTest {
     }
 
     @Test
-    fun `nextRound - should add a round and keep the earlier ones - when rounds remain`() {
+    fun `nextRound - should show the next planned round - when rounds remain`() {
         viewModel.start(config(5))
-        val first = state().current
+        val planned = state().rounds
 
         viewModel.nextRound()
 
-        assertEquals(2, state().current.number)
-        assertEquals(first, state().rounds.first())
+        assertEquals(planned[1], state().current)
+        assertEquals(planned, state().rounds)
     }
 
     @Test
@@ -56,7 +57,7 @@ class RoundViewModelTest {
 
         viewModel.start(config(8))
 
-        assertEquals(1, state().rounds.size)
+        assertEquals(1, state().current.number)
         assertEquals(8, state().config.players.size)
     }
 }
