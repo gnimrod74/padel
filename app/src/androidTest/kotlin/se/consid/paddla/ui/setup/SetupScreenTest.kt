@@ -89,13 +89,12 @@ class SetupScreenTest {
     }
 
     @Test
-    fun `start - should show the started screen and back should restore the setup - when five players are added`() {
+    fun `start - should show the first round and back should restore the setup - when five players are added`() {
         addPlayers(5)
 
         startButton().performClick()
 
-        rule.onNodeWithText(text(R.string.started_title)).assertExists()
-        rule.onNodeWithText(text(R.string.started_summary, 5, 1, 24, 4)).assertExists()
+        rule.onNodeWithText(text(R.string.round_title, 1, 4)).assertExists()
 
         rule.onNodeWithText(text(R.string.back_to_setup)).performClick()
 

@@ -16,7 +16,11 @@ import se.consid.paddla.R
 
 /** Green title bar that also fills the area behind the status bar. */
 @Composable
-fun AppHeader(modifier: Modifier = Modifier) {
+fun AppHeader(
+    modifier: Modifier = Modifier,
+    title: String = stringResource(R.string.app_name),
+    subtitle: String = stringResource(R.string.app_subtitle)
+) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -25,12 +29,12 @@ fun AppHeader(modifier: Modifier = Modifier) {
             .padding(horizontal = 16.dp, vertical = 12.dp)
     ) {
         Text(
-            text = stringResource(R.string.app_name),
+            text = title,
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onPrimary
         )
         Text(
-            text = stringResource(R.string.app_subtitle),
+            text = subtitle,
             style = MaterialTheme.typography.bodySmall,
             color = Color.White.copy(alpha = 0.75f)
         )
