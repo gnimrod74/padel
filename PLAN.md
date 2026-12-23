@@ -18,7 +18,7 @@ change log of changes to this plan. Requirements are in [REQUIREMENTS.md](REQUIR
 - Commits use the repo-local git identity set for this project; pushing and pull requests are done by the user.
 
 ## Status overview
-Last updated: 2026-12-16
+Last updated: 2026-12-23
 
 | # | Step | Branch | Status | Date | Commit |
 |---|------|--------|--------|------|--------|
@@ -26,13 +26,13 @@ Last updated: 2026-12-16
 | 1 | UI mockups | `feature/mockups` | Done, approved, merged (PR #2) | 2026-12-09 | `83db853` |
 | 2 | Project scaffold | `feature/scaffold` | Done, merged (PR #3) | 2026-12-09 | `9024e6b` |
 | 3 | Setup domain | `feature/setup-domain` | Done, merged | 2026-12-16 | `aabfdbe` |
-| 4 | Setup screen | `feature/setup-screen` | Done, not yet pushed | 2026-12-16 | `bb0de4e` |
-| 5 | Round generator and Round screen | `feature/round-generator` | Not started | | |
+| 4 | Setup screen | `feature/setup-screen` | Done, merged (PR #7) | 2026-12-16 | `bb0de4e` |
+| 5 | Round generator and Round screen | `feature/round-generator` | Done, not yet pushed | 2026-12-23 | |
 | 6 | Scoring, standings and Leaderboard | `feature/scoring-standings` | Not started | | |
 | 7 | Tournament flow and Final standings | `feature/tournament-flow` | Not started | | |
 | 8 | Landscape, localization, hardening | `feature/polish` | Not started | | |
 
-Next up: step 5, Round generator and Round screen (waiting for the user's go-ahead).
+Next up: step 6, Scoring, standings and Leaderboard (waiting for the user's go-ahead).
 
 ## Plan
 Each step ends with something that can be shown or tested. Plan approved 2026-12-09, revised 2026-12-16: each
@@ -162,6 +162,22 @@ pass, short manual test script in `docs/`.
   section above. Step 3 is merged into `main`. Step 4 (Setup screen) is next, waiting for the go-ahead.
 - Also on `main`: the CI workflow file and the Gradle toolchain migration, both added by the user.
 
+### 2026-12-23 - Step 5: Round generator and Round screen
+- Package `se.consid.paddla.domain.round`: `Team`/`Match`/`Round`, `SitOutRotation`, `CircleSchedule`,
+  `PairingCounts`, `ScheduleOptimizer`, `TournamentPlanner`.
+- All rounds are planned at Start: sit-outs first, then simulated annealing over the whole schedule. Repeated
+  partners count before repeated opponents. This replaced a first round-by-round generator, which left opponents
+  uneven (some pairs met 4 times, others never).
+- Round screen with court cards, sitting-out list and Next round (disabled on the last round). `RoundViewModel`
+  keeps the rounds across rotation and language change. The placeholder screen is gone; Back to setup remains
+  until step 7 and discards the generated rounds.
+- Measured over 20 tournaments per player count (5..16, default courts and rounds): no partner was repeated.
+  8 players meet every opponent exactly twice; otherwise pairs typically meet 0..3 or 1..3 times, at most 4.
+- Planning takes about 0.8 s on the emulator (debug build, 8 to 32 players) and runs on the UI thread. Move it
+  off the UI thread if it is noticeable on a phone.
+- Verified: `gradlew build ktlintCheck` and the 10 UI tests successful; screen checked on the emulator in English
+  portrait and Swedish landscape.
+
 ## Open items and notes
 - **Landscape navigation:** the landscape mockups have no Round/Leaderboard navigation. A navigation rail is
   suggested; decide in step 8 (or earlier when step 6 or 7 needs it).
@@ -171,13 +187,10 @@ pass, short manual test script in `docs/`.
   error mockup). Implemented in step 3; confirmed by the user.
 - **Setup value ranges (step 3, confirmed by the user 2026-12-16):** courts 1..players/4, points per match 1..99, rounds 1..99. Courts
   cannot exceed what the players fill, so surplus players always sit out rather than courts going unused.
-- **Running Gradle:** it does not work in the restricted shell used by the assistant (Java `Selector.open()` fails
-  with "Unable to establish loopback connection"), so Gradle and the emulator are run in the user's terminal.
-  Command: `$env:JAVA_HOME = 'C:\Program Files\Android\Android Studio\jbr'; .\gradlew.bat build ktlintCheck`.
-  UI tests: start the emulator (`& 'C:\Android\Sdk\emulator\emulator.exe' -avd Medium_Phone_API_37.0`), then
-  `.\gradlew.bat connectedDebugAndroidTest`.
-- **Environment:** Android SDK in `C:\Android\Sdk` (platforms 37.0 and 37.1), emulator AVD
-  `Medium_Phone_API_37.0`, SDK path in the git-ignored `local.properties`.
+- **Running Gradle:** in WSL: `bash gradlew build ktlintCheck` (`gradlew` is not executable in git).
+- **Environment:** Android SDK in `~/Android/Sdk` (platform 37.1), SDK path in the git-ignored `local.properties`.
+  UI tests use the Windows emulator AVD `Medium_Phone_API_37.0`: build with `assembleDebug assembleDebugAndroidTest`,
+  then install and run with the Windows `adb.exe` (`am instrument`).
 - **Branches:** `main` contains requirements (PR #1), mockups (PR #2), the scaffold (PR #3) and this file (PR #4).
   Step branches start from `main`.
 
@@ -186,6 +199,8 @@ Changes to this plan and to project decisions, newest first.
 
 | Date | Change | Reason |
 |------|--------|--------|
+| 2026-12-23 | Step 5: all rounds are planned at Start instead of one at a time; FR-9 and FR-12 reworded to "shown". | User request, to reduce uneven opponents. |
+| 2026-12-23 | Gradle builds and unit tests now run in WSL; UI tests run on the Windows emulator from WSL. | Android SDK installed in WSL. |
 | 2026-12-16 | Step 4: added a temporary placeholder Round screen with a Back button, and `AppViewModel` for screen switching. | Gives Start somewhere to go and lets the setup be edited again while the real Round screen does not exist; the Back button goes away when step 7 enforces FR-6. |
 | 2026-12-16 | Plan revised from 10 to 8 steps: each domain step now includes its screen(s). Old steps 4-6 (domain only) and 7-9 (screens) merged into new steps 4-7; old step 10 became step 8. State is built up per step instead of in one state step; screens switch by `ViewModel` state, no navigation library. | User request, so every step can be tested in the app. |
 | 2026-12-16 | Step 3: chose value ranges (courts 1..players/4, points 1..99, rounds 1..99) and name comparison ignoring case and whitespace. | The requirements left ranges open; confirmed by the user the same day. |

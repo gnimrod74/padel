@@ -26,7 +26,12 @@
 
   <string name="start_tournament">Starta turnering</string>
 
-  <string name="started_title">Turneringen har startat</string>
-  <string name="started_summary">%1$d spelare, %2$d banor, %3$d poäng per match, %4$d omgångar</string>
+  <string name="round_title">Omgång %1$d av %2$d</string>
+  <string name="round_subtitle">%1$d poäng per match</string>
+  <string name="court_title">Bana %1$d</string>
+  <string name="versus">mot</string>
+  <string name="sitting_out">Vilar denna omgång: %1$s</string>
+  <string name="next_round">Nästa omgång</string>
+  <string name="last_round">Det här är sista omgången</string>
   <string name="back_to_setup">Tillbaka till inställningar</string>
 </resources>

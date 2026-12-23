@@ -15,13 +15,14 @@ with/against whom.
 ## 2. Round generation
 - **FR-7** Each round assigns players to courts as two teams of two.
 - **FR-8** Pairings avoid repeating the same partner and minimize repeated opponents across rounds.
-- **FR-9** The next round can only be generated once all scores of the current round are entered.
+- **FR-9** All rounds are planned when the tournament starts, to balance partners and opponents (FR-8). The next round
+  is only shown once all scores of the current round are entered.
 
 ## 3. Scoring
 - **FR-10** For each match the user enters one team's score; the other team's score is calculated as
   (total points - entered score). Entered scores must be within 0..total.
 - **FR-11** Every player receives the points scored by their team in each match.
-- **FR-12** Scores of the current round can be corrected until the next round is generated.
+- **FR-12** Scores of the current round can be corrected until the next round is shown.
 
 ## 4. Standings
 - **FR-13** A live leaderboard is available at any time during the tournament.
