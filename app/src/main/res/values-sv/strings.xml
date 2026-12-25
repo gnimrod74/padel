@@ -29,9 +29,34 @@
   <string name="round_title">Omgång %1$d av %2$d</string>
   <string name="round_subtitle">%1$d poäng per match</string>
   <string name="court_title">Bana %1$d</string>
-  <string name="versus">mot</string>
   <string name="sitting_out">Vilar denna omgång: %1$s</string>
   <string name="next_round">Nästa omgång</string>
   <string name="last_round">Det här är sista omgången</string>
   <string name="back_to_setup">Tillbaka till inställningar</string>
+
+  <string name="score_separator">–</string>
+  <string name="score_entered">Resultat inlagt</string>
+  <string name="waiting_for_score">Väntar på resultat</string>
+  <string name="score_hint_empty">Ange poängen för ett lag.</string>
+  <string name="score_hint_entered">Tryck på en poäng för att ändra. Andra laget får %1$d − %2$d.</string>
+  <string name="score_description">Poäng för %1$s: %2$s</string>
+  <string name="score_dialog_title">Poäng för %1$s</string>
+  <string name="score_range">0 till %1$d</string>
+  <string name="save">Spara</string>
+  <string name="cancel">Avbryt</string>
+  <plurals name="scores_left">
+    <item quantity="one">%1$d resultat kvar att ange</item>
+    <item quantity="other">%1$d resultat kvar att ange</item>
+  </plurals>
+
+  <string name="tab_round">Omgång</string>
+  <string name="leaderboard">Ställning</string>
+  <string name="after_round">Efter omgång %1$d av %2$d</string>
+  <string name="round_in_progress">Omgång %1$d av %2$d pågår</string>
+  <string name="no_scores_yet">Inga resultat ännu</string>
+  <string name="column_position">#</string>
+  <string name="column_player">Spelare</string>
+  <string name="column_points">Poäng</string>
+  <string name="column_difference">+/−</string>
+  <string name="tie_break_note">Lika poäng avgörs av inbördes möten, sedan poängskillnad. Lika placeringar delas.</string>
 </resources>

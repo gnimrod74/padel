@@ -32,4 +32,23 @@ class AppViewModelTest {
 
         assertNull(viewModel.config.value)
     }
+
+    @Test
+    fun `select - should show the chosen tab - when the leaderboard is selected`() {
+        val viewModel = AppViewModel()
+
+        viewModel.select(TournamentTab.LEADERBOARD)
+
+        assertEquals(TournamentTab.LEADERBOARD, viewModel.tab.value)
+    }
+
+    @Test
+    fun `start - should show the round tab - when the leaderboard was selected earlier`() {
+        val viewModel = AppViewModel()
+        viewModel.select(TournamentTab.LEADERBOARD)
+
+        viewModel.start(config)
+
+        assertEquals(TournamentTab.ROUND, viewModel.tab.value)
+    }
 }

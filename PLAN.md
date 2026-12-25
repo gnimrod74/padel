@@ -18,7 +18,7 @@ change log of changes to this plan. Requirements are in [REQUIREMENTS.md](REQUIR
 - Commits use the repo-local git identity set for this project; pushing and pull requests are done by the user.
 
 ## Status overview
-Last updated: 2026-12-23
+Last updated: 2026-12-25
 
 | # | Step | Branch | Status | Date | Commit |
 |---|------|--------|--------|------|--------|
@@ -27,12 +27,12 @@ Last updated: 2026-12-23
 | 2 | Project scaffold | `feature/scaffold` | Done, merged (PR #3) | 2026-12-09 | `9024e6b` |
 | 3 | Setup domain | `feature/setup-domain` | Done, merged | 2026-12-16 | `aabfdbe` |
 | 4 | Setup screen | `feature/setup-screen` | Done, merged (PR #7) | 2026-12-16 | `bb0de4e` |
-| 5 | Round generator and Round screen | `feature/round-generator` | Done, not yet pushed | 2026-12-23 | |
-| 6 | Scoring, standings and Leaderboard | `feature/scoring-standings` | Not started | | |
+| 5 | Round generator and Round screen | `feature/round-generator` | Done, merged (PR #8) | 2026-12-23 | `05df287` |
+| 6 | Scoring, standings and Leaderboard | `feature/scoring-standings` | Done, not yet pushed | 2026-12-25 | |
 | 7 | Tournament flow and Final standings | `feature/tournament-flow` | Not started | | |
 | 8 | Landscape, localization, hardening | `feature/polish` | Not started | | |
 
-Next up: step 6, Scoring, standings and Leaderboard (waiting for the user's go-ahead).
+Next up: step 7, Tournament flow and Final standings (waiting for the user's go-ahead).
 
 ## Plan
 Each step ends with something that can be shown or tested. Plan approved 2026-12-09, revised 2026-12-16: each
@@ -178,9 +178,23 @@ pass, short manual test script in `docs/`.
 - Verified: `gradlew build ktlintCheck` and the 10 UI tests successful; screen checked on the emulator in English
   portrait and Swedish landscape.
 
+### 2026-12-25 - Step 6: Scoring, standings and Leaderboard
+- Package `se.consid.paddla.domain.scoring`: `MatchResult`, `ScoredMatch`, `PlayerTotals`, `HeadToHead`, `Standings`.
+- Head-to-head is matches won minus lost against the other players on the same points, counting only matches where
+  they were on opposite teams. It is applied once to the whole tied group, then points difference, then shared
+  position.
+- Round screen: score boxes and a score dialog, Next round disabled until all scores are in. Scores live in
+  `RoundUiState`, so earlier rounds cannot be edited. New Leaderboard screen.
+- Navigation: bottom bar in portrait, side rail in landscape (`TournamentScaffold`). The "1 left" pill in the mockup
+  was left out; the text under Next round says the same.
+- Verified: `gradlew build ktlintCheck` and 15 UI tests successful; checked on the emulator in English portrait and
+  Swedish landscape.
+- Found on the emulator: the score dialog was lost on rotation. Fixed and covered by a UI test that rotates.
+
 ## Open items and notes
-- **Landscape navigation:** the landscape mockups have no Round/Leaderboard navigation. A navigation rail is
-  suggested; decide in step 8 (or earlier when step 6 or 7 needs it).
+- **Landscape layout (step 8):** only one court fits above the Round screen footer, and the keyboard covers the
+  score dialog's buttons (the keyboard's Done key saves).
+- **Back to setup** now also discards entered scores, without asking. It goes away in step 7.
 - **Status bar contrast:** fixed in step 4 (dark green header behind the status bar, light status bar icons).
 - **Launcher icon:** none yet. Add in step 8.
 - **Duplicate player names** are treated as the same name ignoring case and surrounding whitespace (as in the
@@ -199,6 +213,7 @@ Changes to this plan and to project decisions, newest first.
 
 | Date | Change | Reason |
 |------|--------|--------|
+| 2026-12-25 | Step 6: chose the head-to-head definition; added a navigation rail in landscape. | FR-15 did not define head-to-head; the landscape mockups had no navigation. |
 | 2026-12-23 | Step 5: all rounds are planned at Start instead of one at a time; FR-9 and FR-12 reworded to "shown". | User request, to reduce uneven opponents. |
 | 2026-12-23 | Gradle builds and unit tests now run in WSL; UI tests run on the Windows emulator from WSL. | Android SDK installed in WSL. |
 | 2026-12-16 | Step 4: added a temporary placeholder Round screen with a Back button, and `AppViewModel` for screen switching. | Gives Start somewhere to go and lets the setup be edited again while the real Round screen does not exist; the Back button goes away when step 7 enforces FR-6. |

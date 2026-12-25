@@ -22,12 +22,14 @@ import androidx.compose.ui.unit.dp
 import se.consid.paddla.R
 import se.consid.paddla.domain.round.Match
 import se.consid.paddla.domain.round.Team
+import se.consid.paddla.domain.scoring.MatchResult
+import se.consid.paddla.domain.scoring.Side
 
 fun courtTag(court: Int): String = "court-$court"
 
-/** One match: the two teams facing each other. */
+/** One match: the two teams facing each other, with their scores. */
 @Composable
-fun CourtCard(match: Match) {
+fun CourtCard(match: Match, result: MatchResult?, onScoreClick: (Side) -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().testTag(courtTag(match.court)),
         shape = RoundedCornerShape(14.dp),
@@ -35,25 +37,47 @@ fun CourtCard(match: Match) {
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Text(
-                text = stringResource(R.string.court_title, match.court).uppercase(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Caption(stringResource(R.string.court_title, match.court))
+                Caption(stringResource(if (result == null) R.string.waiting_for_score else R.string.score_entered))
+            }
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TeamNames(match.home, TextAlign.Start, Modifier.weight(1f))
+                ScoreBox(match.court, Side.HOME, match.home.label, result) { onScoreClick(Side.HOME) }
                 Text(
-                    text = stringResource(R.string.versus),
+                    text = stringResource(R.string.score_separator),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                ScoreBox(match.court, Side.AWAY, match.away.label, result) { onScoreClick(Side.AWAY) }
                 TeamNames(match.away, TextAlign.End, Modifier.weight(1f))
             }
+            Text(
+                text = if (result == null) {
+                    stringResource(R.string.score_hint_empty)
+                } else {
+                    stringResource(R.string.score_hint_entered, result.total, result.enteredScore)
+                },
+                modifier = Modifier.padding(top = 8.dp),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
+}
+
+val Team.label: String get() = players.joinToString(" & ") { it.name }
+
+@Composable
+private fun Caption(text: String) {
+    Text(
+        text = text.uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 @Composable

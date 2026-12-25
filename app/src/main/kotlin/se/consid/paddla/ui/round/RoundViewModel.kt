@@ -6,9 +6,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import se.consid.paddla.domain.round.TournamentPlanner
+import se.consid.paddla.domain.scoring.Side
 import se.consid.paddla.domain.setup.TournamentConfig
 
-/** Holds the planned rounds so they survive rotation and language changes. */
+/** Holds the planned rounds and their scores so they survive rotation and language changes. */
 class RoundViewModel(private val planner: TournamentPlanner) : ViewModel() {
     constructor() : this(TournamentPlanner())
 
@@ -20,7 +21,7 @@ class RoundViewModel(private val planner: TournamentPlanner) : ViewModel() {
         mutableState.value = RoundUiState(config, planner.plan(config))
     }
 
-    fun nextRound() = mutableState.update {
-        if (it == null || it.isLastRound) it else it.copy(roundIndex = it.roundIndex + 1)
-    }
+    fun enterScore(court: Int, side: Side, score: Int) = mutableState.update { it?.withScore(court, side, score) }
+
+    fun nextRound() = mutableState.update { it?.withNextRound() }
 }
