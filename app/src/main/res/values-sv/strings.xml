@@ -30,9 +30,8 @@
   <string name="round_subtitle">%1$d poäng per match</string>
   <string name="court_title">Bana %1$d</string>
   <string name="sitting_out">Vilar denna omgång: %1$s</string>
-  <string name="next_round">Nästa omgång</string>
   <string name="last_round">Det här är sista omgången</string>
-  <string name="back_to_setup">Tillbaka till inställningar</string>
+  <string name="next_round">Nästa omgång</string>
 
   <string name="score_separator">–</string>
   <string name="score_entered">Resultat inlagt</string>
@@ -59,4 +58,13 @@
   <string name="column_points">Poäng</string>
   <string name="column_difference">+/−</string>
   <string name="tie_break_note">Lika poäng avgörs av inbördes möten, sedan poängskillnad. Lika placeringar delas.</string>
+
+  <string name="finish_tournament">Avsluta turneringen</string>
+  <string name="final_title">Slutställning</string>
+  <plurals name="tournament_complete">
+    <item quantity="one">Turneringen är klar · %1$d omgång</item>
+    <item quantity="other">Turneringen är klar · %1$d omgångar</item>
+  </plurals>
+  <string name="podium_points">%1$d p</string>
+  <string name="new_tournament">Ny turnering</string>
 </resources>

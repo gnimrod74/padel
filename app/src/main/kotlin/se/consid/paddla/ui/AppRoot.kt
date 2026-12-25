@@ -5,52 +5,64 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.viewmodel.compose.viewModel
+import se.consid.paddla.domain.setup.TournamentConfig
+import se.consid.paddla.domain.tournament.Tournament
+import se.consid.paddla.domain.tournament.TournamentProgress
+import se.consid.paddla.ui.final.FinalStandingsScreen
 import se.consid.paddla.ui.leaderboard.LeaderboardScreen
 import se.consid.paddla.ui.round.RoundScreen
-import se.consid.paddla.ui.round.RoundViewModel
 import se.consid.paddla.ui.setup.SetupScreen
 import se.consid.paddla.ui.setup.SetupViewModel
 
+/** Shows the screen that belongs to the state of the tournament. */
 @Composable
 fun AppRoot(
     appViewModel: AppViewModel = viewModel(),
     setupViewModel: SetupViewModel = viewModel(),
-    roundViewModel: RoundViewModel = viewModel()
+    tournamentViewModel: TournamentViewModel = viewModel()
 ) {
-    val config by appViewModel.config.collectAsState()
-    val setupState by setupViewModel.state.collectAsState()
-    val roundState by roundViewModel.state.collectAsState()
-    val tab by appViewModel.tab.collectAsState()
-    val round = roundState
-    if (config == null || round == null) {
-        SetupScreen(
-            state = setupState,
-            onDraftChange = setupViewModel::onDraftChange,
-            onAddPlayer = setupViewModel::addPlayer,
-            onRemovePlayer = setupViewModel::removePlayer,
-            onCourtsChange = setupViewModel::changeCourts,
-            onPointsChange = setupViewModel::changePoints,
-            onRoundsChange = setupViewModel::changeRounds,
-            onStart = {
-                setupState.config?.let {
-                    roundViewModel.start(it)
-                    appViewModel.start(it)
-                }
-            }
-        )
-    } else {
-        BackHandler(enabled = tab != TournamentTab.ROUND) { appViewModel.select(TournamentTab.ROUND) }
-        TournamentScaffold(selected = tab, onSelect = appViewModel::select) {
-            when (tab) {
-                TournamentTab.ROUND -> RoundScreen(
-                    state = round,
-                    onScore = roundViewModel::enterScore,
-                    onNextRound = roundViewModel::nextRound,
-                    onBack = appViewModel::backToSetup
-                )
+    val tournament by tournamentViewModel.state.collectAsState()
+    when (val state = tournament) {
+        Tournament.Setup -> Setup(setupViewModel) {
+            appViewModel.select(TournamentTab.ROUND)
+            tournamentViewModel.start(it)
+        }
 
-                TournamentTab.LEADERBOARD -> LeaderboardScreen(round)
-            }
+        is Tournament.InRound -> InRound(state.progress, appViewModel, tournamentViewModel)
+
+        is Tournament.Finished -> FinalStandingsScreen(state.progress, tournamentViewModel::newTournament)
+    }
+}
+
+@Composable
+private fun Setup(viewModel: SetupViewModel, onStart: (TournamentConfig) -> Unit) {
+    val state by viewModel.state.collectAsState()
+    SetupScreen(
+        state = state,
+        onDraftChange = viewModel::onDraftChange,
+        onAddPlayer = viewModel::addPlayer,
+        onRemovePlayer = viewModel::removePlayer,
+        onCourtsChange = viewModel::changeCourts,
+        onPointsChange = viewModel::changePoints,
+        onRoundsChange = viewModel::changeRounds,
+        onStart = { state.config?.let(onStart) }
+    )
+}
+
+@Composable
+private fun InRound(progress: TournamentProgress, appViewModel: AppViewModel, viewModel: TournamentViewModel) {
+    val tab by appViewModel.tab.collectAsState()
+    BackHandler(enabled = tab != TournamentTab.ROUND) { appViewModel.select(TournamentTab.ROUND) }
+    TournamentScaffold(selected = tab, onSelect = appViewModel::select) {
+        when (tab) {
+            TournamentTab.ROUND -> RoundScreen(
+                state = progress,
+                onScore = viewModel::enterScore,
+                onNextRound = viewModel::nextRound,
+                onFinish = viewModel::finish
+            )
+
+            TournamentTab.LEADERBOARD -> LeaderboardScreen(progress)
         }
     }
 }

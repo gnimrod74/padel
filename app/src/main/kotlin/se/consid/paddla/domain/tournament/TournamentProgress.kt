@@ -1,4 +1,4 @@
-package se.consid.paddla.ui.round
+package se.consid.paddla.domain.tournament
 
 import se.consid.paddla.domain.round.Round
 import se.consid.paddla.domain.scoring.MatchResult
@@ -12,10 +12,10 @@ import se.consid.paddla.domain.setup.TournamentConfig
 data class MatchId(val round: Int, val court: Int)
 
 /**
- * The tournament in progress: one of the planned [rounds] and the scores entered so far. Later rounds are not shown
- * until reached.
+ * How far a tournament has come: one of the planned [rounds] and the scores entered so far. Later rounds are not
+ * shown until reached.
  */
-data class RoundUiState(
+data class TournamentProgress(
     val config: TournamentConfig,
     val rounds: List<Round>,
     val roundIndex: Int = 0,
@@ -25,6 +25,7 @@ data class RoundUiState(
     val isLastRound: Boolean get() = roundIndex == rounds.lastIndex
     val missingScores: Int get() = current.matches.count { result(it.court) == null }
     val canAdvance: Boolean get() = !isLastRound && missingScores == 0
+    val canFinish: Boolean get() = isLastRound && missingScores == 0
 
     /** Rounds in which every match has a score. */
     val completedRounds: Int get() = if (missingScores == 0) current.number else current.number - 1
@@ -45,11 +46,11 @@ data class RoundUiState(
     fun result(court: Int): MatchResult? = results[MatchId(current.number, court)]
 
     /** Enters or corrects a score in the current round (FR-12). Scores outside 0..total are ignored. */
-    fun withScore(court: Int, side: Side, score: Int): RoundUiState {
+    fun withScore(court: Int, side: Side, score: Int): TournamentProgress {
         if (current.matches.none { it.court == court } || score !in 0..config.pointsPerMatch) return this
         val result = MatchResult(side, score, config.pointsPerMatch)
         return copy(results = results + (MatchId(current.number, court) to result))
     }
 
-    fun withNextRound(): RoundUiState = if (canAdvance) copy(roundIndex = roundIndex + 1) else this
+    fun withNextRound(): TournamentProgress = if (canAdvance) copy(roundIndex = roundIndex + 1) else this
 }

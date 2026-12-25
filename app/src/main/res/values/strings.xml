@@ -30,9 +30,8 @@
   <string name="round_subtitle">%1$d points per match</string>
   <string name="court_title">Court %1$d</string>
   <string name="sitting_out">Sitting out this round: %1$s</string>
-  <string name="next_round">Next round</string>
   <string name="last_round">This is the last round</string>
-  <string name="back_to_setup">Back to setup</string>
+  <string name="next_round">Next round</string>
 
   <string name="score_separator">–</string>
   <string name="score_entered">Score entered</string>
@@ -59,4 +58,13 @@
   <string name="column_points">Points</string>
   <string name="column_difference">+/−</string>
   <string name="tie_break_note">Ties are broken by head-to-head, then points difference. Equal positions are shared.</string>
+
+  <string name="finish_tournament">Finish tournament</string>
+  <string name="final_title">Final standings</string>
+  <plurals name="tournament_complete">
+    <item quantity="one">Tournament complete · %1$d round</item>
+    <item quantity="other">Tournament complete · %1$d rounds</item>
+  </plurals>
+  <string name="podium_points">%1$d pts</string>
+  <string name="new_tournament">New tournament</string>
 </resources>

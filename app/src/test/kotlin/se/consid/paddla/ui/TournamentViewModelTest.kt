@@ -1,25 +1,29 @@
-package se.consid.paddla.ui.round
+package se.consid.paddla.ui
 
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import se.consid.paddla.domain.round.TournamentPlanner
 import se.consid.paddla.domain.round.config
 import se.consid.paddla.domain.scoring.Side
+import se.consid.paddla.domain.tournament.Tournament
 
-class RoundViewModelTest {
-    private val viewModel = RoundViewModel(TournamentPlanner(Random(1)))
+class TournamentViewModelTest {
+    private val viewModel = TournamentViewModel(TournamentPlanner(Random(1)))
 
-    private fun state() = checkNotNull(viewModel.state.value)
+    private fun state() = when (val tournament = viewModel.state.value) {
+        is Tournament.InRound -> tournament.progress
+        is Tournament.Finished -> tournament.progress
+        Tournament.Setup -> error("No tournament has been started")
+    }
 
     private fun scoreAll() = state().current.matches.forEach { viewModel.enterScore(it.court, Side.HOME, 14) }
 
     @Test
-    fun `state - should be null - when nothing has been started`() {
-        assertNull(viewModel.state.value)
+    fun `state - should be setup - when nothing has been started`() {
+        assertEquals(Tournament.Setup, viewModel.state.value)
     }
 
     @Test
@@ -57,14 +61,36 @@ class RoundViewModelTest {
     }
 
     @Test
-    fun `start - should discard earlier rounds - when a new tournament is started`() {
+    fun `start - should be ignored - when a tournament is running`() {
         viewModel.start(config(5))
-        scoreAll()
-        viewModel.nextRound()
+        val running = state()
 
         viewModel.start(config(8))
 
-        assertEquals(1, state().current.number)
+        assertEquals(running, state())
+    }
+
+    @Test
+    fun `finish - should keep the results - when the last round is scored`() {
+        viewModel.start(config(5, rounds = 1))
+        scoreAll()
+
+        viewModel.finish()
+
+        assertTrue(viewModel.state.value is Tournament.Finished)
+        assertEquals(1, state().results.size)
+    }
+
+    @Test
+    fun `newTournament - should return to setup and allow a new start - when the tournament is finished`() {
+        viewModel.start(config(5, rounds = 1))
+        scoreAll()
+        viewModel.finish()
+
+        viewModel.newTournament()
+        assertEquals(Tournament.Setup, viewModel.state.value)
+        viewModel.start(config(8))
+
         assertEquals(8, state().config.players.size)
         assertTrue(state().results.isEmpty())
     }
