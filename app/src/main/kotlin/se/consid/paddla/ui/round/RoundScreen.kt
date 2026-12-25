@@ -16,7 +16,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -31,14 +30,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import se.consid.paddla.R
 import se.consid.paddla.domain.scoring.Side
+import se.consid.paddla.domain.tournament.TournamentProgress
 import se.consid.paddla.ui.AppHeader
 
 @Composable
 fun RoundScreen(
-    state: RoundUiState,
+    state: TournamentProgress,
     onScore: (court: Int, side: Side, score: Int) -> Unit,
     onNextRound: () -> Unit,
-    onBack: () -> Unit
+    onFinish: () -> Unit
 ) {
     val round = state.current
     // The score being edited. Court 0 means none. Saveable, so the dialog survives rotation.
@@ -86,8 +86,12 @@ fun RoundScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Button(onClick = onNextRound, enabled = state.canAdvance, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.next_round))
+            Button(
+                onClick = if (state.isLastRound) onFinish else onNextRound,
+                enabled = state.canAdvance || state.canFinish,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(stringResource(if (state.isLastRound) R.string.finish_tournament else R.string.next_round))
             }
             footerHint(state)?.let {
                 Text(
@@ -96,15 +100,12 @@ fun RoundScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            TextButton(onClick = onBack) {
-                Text(stringResource(R.string.back_to_setup))
-            }
         }
     }
 }
 
 @Composable
-private fun footerHint(state: RoundUiState): String? = when {
+private fun footerHint(state: TournamentProgress): String? = when {
     state.missingScores > 0 ->
         pluralStringResource(R.plurals.scores_left, state.missingScores, state.missingScores)
 

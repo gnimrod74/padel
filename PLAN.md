@@ -28,11 +28,11 @@ Last updated: 2026-12-25
 | 3 | Setup domain | `feature/setup-domain` | Done, merged | 2026-12-16 | `aabfdbe` |
 | 4 | Setup screen | `feature/setup-screen` | Done, merged (PR #7) | 2026-12-16 | `bb0de4e` |
 | 5 | Round generator and Round screen | `feature/round-generator` | Done, merged (PR #8) | 2026-12-23 | `05df287` |
-| 6 | Scoring, standings and Leaderboard | `feature/scoring-standings` | Done, not yet pushed | 2026-12-25 | |
-| 7 | Tournament flow and Final standings | `feature/tournament-flow` | Not started | | |
+| 6 | Scoring, standings and Leaderboard | `feature/scoring-standings` | Done, merged (PR #9) | 2026-12-25 | `7c40508` |
+| 7 | Tournament flow and Final standings | `feature/tournament-flow` | Done, not yet pushed | 2026-12-25 | |
 | 8 | Landscape, localization, hardening | `feature/polish` | Not started | | |
 
-Next up: step 7, Tournament flow and Final standings (waiting for the user's go-ahead).
+Next up: step 8, Landscape, localization, hardening (waiting for the user's go-ahead).
 
 ## Plan
 Each step ends with something that can be shown or tested. Plan approved 2026-12-09, revised 2026-12-16: each
@@ -191,10 +191,22 @@ pass, short manual test script in `docs/`.
   Swedish landscape.
 - Found on the emulator: the score dialog was lost on rotation. Fixed and covered by a UI test that rotates.
 
+### 2026-12-25 - Step 7: Tournament flow and Final standings
+- `se.consid.paddla.domain.tournament`: `Tournament` (Setup -> InRound -> Finished -> Setup) and
+  `TournamentProgress` (moved from the UI layer). `TournamentViewModel` replaces `RoundViewModel`; `AppViewModel` now
+  only holds the selected tab. The setup input stays in `SetupViewModel`.
+- The last round has a Finish tournament button, so its scores can be corrected until it is pressed.
+- Final standings screen with podium and table, and New tournament, which returns to Setup with the same players and
+  settings. Players sharing a position are never split between podium and table.
+- Back to setup is removed (FR-6).
+- Verified: `gradlew build ktlintCheck` (126 unit tests) and 18 UI tests successful; end-to-end runs on the emulator
+  with 5, 8 and 10 players, where the final points matched the matches played; final screen checked in English
+  portrait and Swedish landscape.
+
 ## Open items and notes
 - **Landscape layout (step 8):** only one court fits above the Round screen footer, and the keyboard covers the
   score dialog's buttons (the keyboard's Done key saves).
-- **Back to setup** now also discards entered scores, without asking. It goes away in step 7.
+- **No way to abandon a tournament** before the last round, other than closing the app. Not in the requirements.
 - **Status bar contrast:** fixed in step 4 (dark green header behind the status bar, light status bar icons).
 - **Launcher icon:** none yet. Add in step 8.
 - **Duplicate player names** are treated as the same name ignoring case and surrounding whitespace (as in the
@@ -213,6 +225,7 @@ Changes to this plan and to project decisions, newest first.
 
 | Date | Change | Reason |
 |------|--------|--------|
+| 2026-12-25 | Step 7: added a Finish tournament button; New tournament keeps the players and settings. | FR-12 needs the last round to stay correctable; the same group often plays again. |
 | 2026-12-25 | Step 6: chose the head-to-head definition; added a navigation rail in landscape. | FR-15 did not define head-to-head; the landscape mockups had no navigation. |
 | 2026-12-23 | Step 5: all rounds are planned at Start instead of one at a time; FR-9 and FR-12 reworded to "shown". | User request, to reduce uneven opponents. |
 | 2026-12-23 | Gradle builds and unit tests now run in WSL; UI tests run on the Windows emulator from WSL. | Android SDK installed in WSL. |

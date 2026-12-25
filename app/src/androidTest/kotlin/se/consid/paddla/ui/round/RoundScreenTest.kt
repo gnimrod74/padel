@@ -23,6 +23,7 @@ import se.consid.paddla.MainActivity
 import se.consid.paddla.R
 import se.consid.paddla.domain.scoring.Side
 import se.consid.paddla.ui.TournamentTab
+import se.consid.paddla.ui.final.podiumTag
 import se.consid.paddla.ui.leaderboard.standingTag
 import se.consid.paddla.ui.tabTag
 
@@ -55,6 +56,47 @@ class RoundScreenTest {
             .assertExists()
     }
 
+    private fun finishButton() = rule.onNodeWithText(text(R.string.finish_tournament))
+
+    private fun finish() {
+        start(5)
+        repeat(3) {
+            enter(1, Side.HOME, "15")
+            nextButton().performClick()
+        }
+        enter(1, Side.HOME, "15")
+        finishButton().performClick()
+    }
+
+    @Test
+    fun `finish - should show the final standings with a podium - when the last round is scored`() {
+        finish()
+
+        rule.onNodeWithText(text(R.string.final_title)).assertExists()
+        rule.onNodeWithTag(podiumTag(0)).assertExists()
+        rule.onNodeWithTag(tabTag(TournamentTab.LEADERBOARD)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `final standings - should survive a configuration change - when the activity is recreated`() {
+        finish()
+
+        rule.activityRule.scenario.recreate()
+
+        rule.onNodeWithText(text(R.string.final_title)).assertExists()
+    }
+
+    @Test
+    fun `new tournament - should return to setup with the same players - when the tournament is finished`() {
+        finish()
+
+        rule.onNodeWithText(text(R.string.new_tournament)).performClick()
+
+        rule.onNodeWithText(text(R.string.players_title, 5), ignoreCase = true).assertExists()
+        rule.onNodeWithText(text(R.string.start_tournament)).performClick()
+        rule.onNodeWithText(text(R.string.round_title, 1, 4)).assertExists()
+    }
+
     @Test
     fun `round screen - should show every court - when nine players start`() {
         start(9)
@@ -66,18 +108,19 @@ class RoundScreenTest {
     }
 
     @Test
-    fun `next round - should be disabled - when the last round is reached`() {
+    fun `next round - should be replaced by finish - when the last round is reached`() {
         start(5)
 
         repeat(3) {
             enter(1, Side.HOME, "15")
             nextButton().performClick()
         }
-        enter(1, Side.HOME, "15")
 
         rule.onNodeWithText(text(R.string.round_title, 4, 4)).assertExists()
-        nextButton().assertIsNotEnabled()
-        rule.onNodeWithText(text(R.string.last_round)).assertExists()
+        nextButton().assertDoesNotExist()
+        finishButton().assertIsNotEnabled()
+        enter(1, Side.HOME, "15")
+        finishButton().assertIsEnabled()
     }
 
     @Test
