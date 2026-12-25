@@ -29,9 +29,34 @@
   <string name="round_title">Round %1$d of %2$d</string>
   <string name="round_subtitle">%1$d points per match</string>
   <string name="court_title">Court %1$d</string>
-  <string name="versus">vs</string>
   <string name="sitting_out">Sitting out this round: %1$s</string>
   <string name="next_round">Next round</string>
   <string name="last_round">This is the last round</string>
   <string name="back_to_setup">Back to setup</string>
+
+  <string name="score_separator">–</string>
+  <string name="score_entered">Score entered</string>
+  <string name="waiting_for_score">Waiting for score</string>
+  <string name="score_hint_empty">Enter the score for one team.</string>
+  <string name="score_hint_entered">Tap a score to edit. The other team gets %1$d − %2$d.</string>
+  <string name="score_description">Score for %1$s: %2$s</string>
+  <string name="score_dialog_title">Score for %1$s</string>
+  <string name="score_range">0 to %1$d</string>
+  <string name="save">Save</string>
+  <string name="cancel">Cancel</string>
+  <plurals name="scores_left">
+    <item quantity="one">%1$d score left to enter</item>
+    <item quantity="other">%1$d scores left to enter</item>
+  </plurals>
+
+  <string name="tab_round">Round</string>
+  <string name="leaderboard">Leaderboard</string>
+  <string name="after_round">After round %1$d of %2$d</string>
+  <string name="round_in_progress">Round %1$d of %2$d in progress</string>
+  <string name="no_scores_yet">No scores yet</string>
+  <string name="column_position">#</string>
+  <string name="column_player">Player</string>
+  <string name="column_points">Points</string>
+  <string name="column_difference">+/−</string>
+  <string name="tie_break_note">Ties are broken by head-to-head, then points difference. Equal positions are shared.</string>
 </resources>

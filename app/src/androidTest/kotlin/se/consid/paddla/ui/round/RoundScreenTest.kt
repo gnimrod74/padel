@@ -1,18 +1,30 @@
 package se.consid.paddla.ui.round
 
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import androidx.annotation.StringRes
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import org.junit.Rule
 import org.junit.Test
 import se.consid.paddla.MainActivity
 import se.consid.paddla.R
+import se.consid.paddla.domain.scoring.Side
+import se.consid.paddla.ui.TournamentTab
+import se.consid.paddla.ui.leaderboard.standingTag
+import se.consid.paddla.ui.tabTag
 
 class RoundScreenTest {
     @get:Rule
@@ -30,6 +42,19 @@ class RoundScreenTest {
 
     private fun nextButton() = rule.onNodeWithText(text(R.string.next_round))
 
+    private fun enter(court: Int, side: Side, score: String) {
+        rule.onNodeWithTag(scoreTag(court, side)).performScrollTo().performClick()
+        rule.onNodeWithTag(SCORE_INPUT_TAG).performTextReplacement(score)
+        rule.onNodeWithText(text(R.string.save)).performClick()
+    }
+
+    private fun assertScore(court: Int, side: Side, score: String) {
+        rule.onNodeWithTag(scoreTag(court, side), useUnmergedTree = true)
+            .onChildren()
+            .filterToOne(hasText(score))
+            .assertExists()
+    }
+
     @Test
     fun `round screen - should show every court - when nine players start`() {
         start(9)
@@ -44,7 +69,11 @@ class RoundScreenTest {
     fun `next round - should be disabled - when the last round is reached`() {
         start(5)
 
-        repeat(3) { nextButton().performClick() }
+        repeat(3) {
+            enter(1, Side.HOME, "15")
+            nextButton().performClick()
+        }
+        enter(1, Side.HOME, "15")
 
         rule.onNodeWithText(text(R.string.round_title, 4, 4)).assertExists()
         nextButton().assertIsNotEnabled()
@@ -54,10 +83,67 @@ class RoundScreenTest {
     @Test
     fun `round - should survive a configuration change - when the activity is recreated`() {
         start(5)
+        enter(1, Side.HOME, "15")
         nextButton().performClick()
 
         rule.activityRule.scenario.recreate()
 
         rule.onNodeWithText(text(R.string.round_title, 2, 4)).assertExists()
+    }
+
+    @Test
+    fun `score - should derive the other score - when one score is entered`() {
+        start(5)
+
+        enter(1, Side.AWAY, "9")
+
+        assertScore(1, Side.HOME, "15")
+        assertScore(1, Side.AWAY, "9")
+    }
+
+    @Test
+    fun `next round - should be disabled - when a score is missing`() {
+        start(8)
+        enter(1, Side.HOME, "15")
+
+        nextButton().assertIsNotEnabled()
+        enter(2, Side.HOME, "12")
+        nextButton().assertIsEnabled()
+    }
+
+    @Test
+    fun `save - should be disabled - when the score exceeds the total`() {
+        start(5)
+
+        rule.onNodeWithTag(scoreTag(1, Side.HOME)).performClick()
+        rule.onNodeWithTag(SCORE_INPUT_TAG).performTextInput("25")
+
+        rule.onNodeWithText(text(R.string.save)).assertIsNotEnabled()
+    }
+
+    @Test
+    fun `leaderboard - should rank the winners first - when a score has been entered`() {
+        start(5)
+        enter(1, Side.HOME, "20")
+
+        rule.onNodeWithTag(tabTag(TournamentTab.LEADERBOARD)).performClick()
+
+        rule.onNodeWithText(text(R.string.after_round, 1, 4)).assertExists()
+        rule.onNodeWithTag(standingTag(0)).assert(hasText("20", substring = false))
+        rule.onNodeWithTag(standingTag(4)).assert(hasText("0", substring = false))
+    }
+
+    @Test
+    fun `score dialog - should stay open - when the device is rotated`() {
+        start(5)
+        rule.onNodeWithTag(scoreTag(1, Side.HOME)).performClick()
+        rule.onNodeWithTag(SCORE_INPUT_TAG).performTextInput("15")
+
+        rule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        rule.waitUntil(timeoutMillis = 10_000) {
+            rule.activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        }
+
+        rule.onNodeWithTag(SCORE_INPUT_TAG).assert(hasText("15"))
     }
 }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -19,17 +18,44 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import se.consid.paddla.R
+import se.consid.paddla.domain.scoring.Side
 import se.consid.paddla.ui.AppHeader
 
 @Composable
-fun RoundScreen(state: RoundUiState, onNextRound: () -> Unit, onBack: () -> Unit) {
+fun RoundScreen(
+    state: RoundUiState,
+    onScore: (court: Int, side: Side, score: Int) -> Unit,
+    onNextRound: () -> Unit,
+    onBack: () -> Unit
+) {
     val round = state.current
+    // The score being edited. Court 0 means none. Saveable, so the dialog survives rotation.
+    var editedCourt by rememberSaveable { mutableIntStateOf(0) }
+    var editedSide by rememberSaveable { mutableStateOf(Side.HOME) }
+    round.matches.firstOrNull { it.court == editedCourt }?.let { match ->
+        ScoreDialog(
+            team = (if (editedSide == Side.HOME) match.home else match.away).label,
+            total = state.config.pointsPerMatch,
+            initial = state.result(match.court)?.score(editedSide),
+            onSave = {
+                onScore(match.court, editedSide, it)
+                editedCourt = 0
+            },
+            onDismiss = { editedCourt = 0 }
+        )
+    }
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         AppHeader(
             title = stringResource(R.string.round_title, round.number, state.config.rounds),
@@ -45,23 +71,27 @@ fun RoundScreen(state: RoundUiState, onNextRound: () -> Unit, onBack: () -> Unit
                     .padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                round.matches.forEach { CourtCard(it) }
+                round.matches.forEach { match ->
+                    CourtCard(match, state.result(match.court)) {
+                        editedCourt = match.court
+                        editedSide = it
+                    }
+                }
                 if (round.sittingOut.isNotEmpty()) SittingOutCard(round.sittingOut)
             }
         }
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .navigationBarsPadding()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Button(onClick = onNextRound, enabled = !state.isLastRound, modifier = Modifier.fillMaxWidth()) {
+            Button(onClick = onNextRound, enabled = state.canAdvance, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.next_round))
             }
-            if (state.isLastRound) {
+            footerHint(state)?.let {
                 Text(
-                    text = stringResource(R.string.last_round),
+                    text = it,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -71,4 +101,14 @@ fun RoundScreen(state: RoundUiState, onNextRound: () -> Unit, onBack: () -> Unit
             }
         }
     }
+}
+
+@Composable
+private fun footerHint(state: RoundUiState): String? = when {
+    state.missingScores > 0 ->
+        pluralStringResource(R.plurals.scores_left, state.missingScores, state.missingScores)
+
+    state.isLastRound -> stringResource(R.string.last_round)
+
+    else -> null
 }
