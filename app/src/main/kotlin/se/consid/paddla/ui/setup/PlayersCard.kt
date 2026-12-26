@@ -24,6 +24,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import se.consid.paddla.R
 import se.consid.paddla.domain.setup.SetupDefaults
@@ -53,7 +54,13 @@ private fun PlayerRow(name: String, onRemove: () -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(text = name, style = MaterialTheme.typography.bodyLarge)
+        Text(
+            text = name,
+            modifier = Modifier.weight(1f),
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
         IconButton(
             onClick = onRemove,
             modifier = Modifier.semantics { contentDescription = removeDescription }
@@ -102,6 +109,9 @@ private fun PlayersMessages(state: SetupUiState) {
     if (state.showMissingPlayers) {
         val text = stringResource(R.string.error_too_few_players, SetupDefaults.MIN_PLAYERS, state.missingPlayers)
         Message(text, isError = true)
+    }
+    if (state.isFull) {
+        Message(stringResource(R.string.max_players_reached, SetupDefaults.MAX_PLAYERS), isError = false)
     }
     if (state.sitOutPerRound > 0) {
         val count = state.sitOutPerRound

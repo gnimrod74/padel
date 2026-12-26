@@ -13,6 +13,7 @@
   </plurals>
   <string name="error_duplicate_name">”%1$s” finns redan i listan.</string>
   <string name="error_too_few_players">Minst %1$d spelare behövs (%2$d till).</string>
+  <string name="max_players_reached">Högst %1$d spelare.</string>
 
   <string name="settings_title">Inställningar</string>
   <string name="courts">Banor</string>

@@ -9,7 +9,10 @@ rotate the device where a step says **rotate**.
 3. Add an existing name in another case. It is refused with a message.
 4. Add players up to nine. Courts is 2, points 24, rounds 8, and one player sits out each round.
 5. Change points per match and rounds with the steppers. Set rounds to 3. **Rotate**: nothing is lost.
-6. Remove a player and add one again, then press Start tournament.
+6. Type a name longer than 15 characters: the field stops at 15.
+7. Add players up to 32. A message says that is the maximum and Add is disabled, also with the keyboard's Done key.
+   With the largest font size, long names are cut with "…" and every remove button stays visible.
+8. Remove players down to nine, then press Start tournament.
 
 ## Round
 1. Each court shows two teams; one player is listed as sitting out. Next round is disabled.

@@ -43,6 +43,24 @@ class SetupUiStateTest {
     }
 
     @Test
+    fun `withDraft - should cut the text at 15 characters - when it is longer`() {
+        assertEquals("a".repeat(15), SetupUiState().withDraft("a".repeat(20)).draft)
+    }
+
+    @Test
+    fun `withDraft - should not split an emoji - when it crosses the limit`() {
+        assertEquals("a".repeat(14), SetupUiState().withDraft("a".repeat(14) + "\uD83C\uDFBE").draft)
+    }
+
+    @Test
+    fun `withPlayerAdded - should change nothing - when there are already 32 players`() {
+        val state = stateWithPlayers(32).withDraft("Extra")
+
+        assertFalse(state.canAdd)
+        assertEquals(state, state.withPlayerAdded())
+    }
+
+    @Test
     fun `canAdd - should be false - when draft is blank`() {
         assertFalse(SetupUiState(draft = " ").canAdd)
         assertTrue(SetupUiState(draft = "A").canAdd)

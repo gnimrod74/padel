@@ -4,8 +4,9 @@ Android app for running a padel tournament in the *Americano* format: tracking s
 with/against whom.
 
 ## 1. Tournament setup
-- **FR-1** The user enters player names before the tournament starts. Names must be non-empty and unique.
-- **FR-2** The tournament requires at least 5 players. When the player count is not a multiple of 4, the surplus
+- **FR-1** The user enters player names before the tournament starts. Names must be non-empty, unique and
+  at most 15 characters.
+- **FR-2** The tournament requires at least 5 players and allows at most 32. When the player count is not a multiple of 4, the surplus
   players sit out each round, rotating fairly so sit-outs are spread evenly.
 - **FR-3** The number of courts defaults to the number of players ÷ 4 (rounded down) and can be overridden by the user.
 - **FR-4** The user configures the total points per match (default 24). Each match always totals this number.
