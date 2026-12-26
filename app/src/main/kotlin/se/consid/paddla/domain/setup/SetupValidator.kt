@@ -1,22 +1,39 @@
 package se.consid.paddla.domain.setup
 
-/** Validates [SetupInput] (FR-1..5) and applies defaults for unset values. */
+/** Resolves the settings of a [SetupInput] and validates it (FR-1..5). */
 class SetupValidator(private val nameValidator: PlayerNameValidator = PlayerNameValidator()) {
     fun validate(input: SetupInput): SetupResult {
         val playerCount = input.names.size
-        val courts = input.courts ?: SetupDefaults.defaultCourts(playerCount)
-        val points = input.pointsPerMatch ?: SetupDefaults.DEFAULT_POINTS_PER_MATCH
-        val rounds = input.rounds ?: SetupDefaults.defaultRounds(playerCount)
+        val settings = resolve(input)
 
         val errors = nameValidator.validate(input.names) +
             playerCountErrors(playerCount) +
-            courtsErrors(playerCount, courts) +
-            pointsErrors(points) +
+            courtsErrors(playerCount, settings.courts) +
+            pointsErrors(settings.pointsPerMatch) +
             roundsErrors(input.rounds)
 
-        if (errors.isNotEmpty()) return SetupResult.Invalid(errors)
+        if (errors.isNotEmpty()) return SetupResult.Invalid(errors, settings)
         val players = input.names.map { Player(it.trim()) }
-        return SetupResult.Valid(TournamentConfig(players, courts, points, rounds))
+        val config = TournamentConfig(players, settings.courts, settings.pointsPerMatch, settings.rounds)
+        return SetupResult.Valid(config, settings)
+    }
+
+    /** Chosen courts are capped, as players can be removed after the courts were chosen. */
+    private fun resolve(input: SetupInput): SetupSettings {
+        val playerCount = input.names.size
+        val maxCourts = SetupDefaults.maxCourts(playerCount)
+        val courts = input.courts?.coerceAtMost(maxCourts) ?: SetupDefaults.defaultCourts(playerCount)
+        return SetupSettings(
+            courts = courts,
+            maxCourts = maxCourts,
+            pointsPerMatch = input.pointsPerMatch ?: SetupDefaults.DEFAULT_POINTS_PER_MATCH,
+            rounds = input.rounds ?: SetupDefaults.defaultRounds(playerCount).coerceAtLeast(SetupDefaults.MIN_ROUNDS),
+            sitOutPerRound = if (playerCount < SetupDefaults.MIN_PLAYERS) {
+                0
+            } else {
+                SetupDefaults.sitOutCount(playerCount, courts)
+            }
+        )
     }
 
     private fun playerCountErrors(count: Int): List<SetupError> {
