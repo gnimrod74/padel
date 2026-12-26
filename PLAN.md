@@ -30,7 +30,7 @@ Last updated: 2026-12-26
 | 5 | Round generator and Round screen | `feature/round-generator` | Done, merged (PR #8) | 2026-12-23 | `05df287` |
 | 6 | Scoring, standings and Leaderboard | `feature/scoring-standings` | Done, merged (PR #9) | 2026-12-25 | `7c40508` |
 | 7 | Tournament flow and Final standings | `feature/tournament-flow` | Done, merged (PR #10) | 2026-12-25 | `0e2c5c2` |
-| 8 | Landscape, localization, hardening | `feature/polish` | Done, not yet pushed | 2026-12-26 | |
+| 8 | Landscape, localization, hardening | `feature/polish` | Done, merged | 2026-12-26 | `55d5460` |
 
 All planned steps are done. Remaining items are listed under "Open items and notes".
 
@@ -215,6 +215,7 @@ pass, short manual test script in `docs/`.
 - Verified: `gradlew build ktlintCheck` (127 unit tests) and 21 UI tests successful; on the emulator: landscape
   screens, largest font size, launcher icon, and `am kill` (app reopens on an empty Setup screen).
 - Not verified: TalkBack was not listened to. The manual script was not run in full.
+- Commit on `feature/polish`, merged into `main` by the user as `55d5460` (same content as the branch).
 
 ## Open items and notes
 - **No way to abandon a tournament** before the last round, other than closing the app. Not in the requirements.
@@ -228,8 +229,9 @@ pass, short manual test script in `docs/`.
 - **Environment:** Android SDK in `~/Android/Sdk` (platform 37.1), SDK path in the git-ignored `local.properties`.
   UI tests use the Windows emulator AVD `Medium_Phone_API_37.0`: build with `assembleDebug assembleDebugAndroidTest`,
   then install and run with the Windows `adb.exe` (`am instrument`).
-- **Branches:** `main` contains requirements (PR #1), mockups (PR #2), the scaffold (PR #3) and this file (PR #4).
-  Step branches start from `main`.
+- **Branches:** `main` contains all steps, 0 to 8. New branches start from `main`.
+- **Still to verify (step 8):** listen through the app with TalkBack and run [docs/manual-test.md](docs/manual-test.md)
+  in full, in both languages and orientations.
 
 ## Change log
 Changes to this plan and to project decisions, newest first.
