@@ -217,6 +217,26 @@ pass, short manual test script in `docs/`.
 - Not verified: TalkBack was not listened to. The manual script was not run in full.
 - Commit on `feature/polish`, merged into `main` by the user as `55d5460` (same content as the branch).
 
+### 2026-12-26 - Security hardening (review findings 1 and 2)
+From [docs/exercises/EXCERCISE_2_2.md](docs/exercises/EXCERCISE_2_2.md), branch `feature/supply-chain-hardening`.
+- CI actions are pinned to commit SHAs, the same commits the `v4` tags pointed to. `.github/dependabot.yml` proposes
+  updates monthly, and CI now also runs on `dependabot/**` branches.
+- `distributionSha256Sum` is set for the Gradle download, and `gradle/verification-metadata.xml` holds SHA-256
+  checksums for libraries and plugins. The Windows `aapt2` entry was added by hand. Sources and javadoc JARs are
+  trusted without a checksum.
+- Verified: `build ktlintCheck assembleDebugAndroidTest` with the normal and an empty Gradle home (all tasks rerun);
+  a wrong distribution checksum and a wrong artifact checksum both fail the build.
+- Not verified: CI on GitHub, a Windows build, Android Studio sync, and `connectedDebugAndroidTest` with a device
+  (it may need more checksums).
+
+## Updating checksums
+- **Dependency change:** run
+  `bash gradlew --write-verification-metadata sha256 build ktlintCheck assembleDebugAndroidTest` and review the diff.
+  It only adds entries, so remove old versions by hand. When AGP changes, also replace the Windows `aapt2` entry.
+  Dependencies already in the local Gradle cache are recorded as cached; use an empty `GRADLE_USER_HOME` to download
+  them again.
+- **Gradle upgrade:** `bash gradlew wrapper --gradle-version <version> --gradle-distribution-sha256-sum <checksum>`.
+
 ## Open items and notes
 - **No way to abandon a tournament** before the last round, other than closing the app. Not in the requirements.
 - **Setup in landscape** is the portrait layout, scrolling.
@@ -238,6 +258,7 @@ Changes to this plan and to project decisions, newest first.
 
 | Date | Change | Reason |
 |------|--------|--------|
+| 2026-12-26 | Pinned CI actions to commit SHAs, added Dependabot for them, and added checksum verification of Gradle and dependencies. | Security review findings 1 and 2. |
 | 2026-12-26 | Step 8: two-column Final standings and compact landscape score dialog; darker silver and bronze steps than the mockup. | Usability in landscape; contrast. |
 | 2026-12-25 | Step 7: added a Finish tournament button; New tournament keeps the players and settings. | FR-12 needs the last round to stay correctable; the same group often plays again. |
 | 2026-12-25 | Step 6: chose the head-to-head definition; added a navigation rail in landscape. | FR-15 did not define head-to-head; the landscape mockups had no navigation. |
