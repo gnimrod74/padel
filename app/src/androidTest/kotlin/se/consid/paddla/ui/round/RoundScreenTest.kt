@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -27,6 +28,8 @@ import se.consid.paddla.ui.final.podiumTag
 import se.consid.paddla.ui.leaderboard.standingTag
 import se.consid.paddla.ui.tabTag
 
+private const val PLANNING_TIMEOUT_MILLIS = 10_000L
+
 class RoundScreenTest {
     @get:Rule
     val rule = createAndroidComposeRule<MainActivity>()
@@ -38,7 +41,15 @@ class RoundScreenTest {
             rule.onNode(hasSetTextAction()).performScrollTo().performTextInput("Player $it")
             rule.onNodeWithText(text(R.string.add)).performScrollTo().performClick()
         }
+        pressStart()
+    }
+
+    private fun pressStart() {
         rule.onNodeWithText(text(R.string.start_tournament)).performClick()
+        // Planning runs in the background, which Compose does not wait for.
+        rule.waitUntil(PLANNING_TIMEOUT_MILLIS) {
+            rule.onAllNodesWithTag(scoreTag(1, Side.HOME)).fetchSemanticsNodes().isNotEmpty()
+        }
     }
 
     private fun nextButton() = rule.onNodeWithText(text(R.string.next_round))
@@ -91,7 +102,7 @@ class RoundScreenTest {
         rule.onNodeWithText(text(R.string.new_tournament)).performClick()
 
         rule.onNodeWithText(text(R.string.players_title, 5), ignoreCase = true).assertExists()
-        rule.onNodeWithText(text(R.string.start_tournament)).performClick()
+        pressStart()
         rule.onNodeWithText(text(R.string.round_title, 1, 4)).assertExists()
     }
 

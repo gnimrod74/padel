@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -16,6 +17,8 @@ import org.junit.Rule
 import org.junit.Test
 import se.consid.paddla.MainActivity
 import se.consid.paddla.R
+
+private const val PLANNING_TIMEOUT_MILLIS = 10_000L
 
 class SetupScreenTest {
     @get:Rule
@@ -94,7 +97,12 @@ class SetupScreenTest {
 
         startButton().performClick()
 
-        rule.onNodeWithText(text(R.string.round_title, 1, 4)).assertExists()
+        // Planning runs in the background, which Compose does not wait for.
+        val roundTitle = text(R.string.round_title, 1, 4)
+        rule.waitUntil(PLANNING_TIMEOUT_MILLIS) {
+            rule.onAllNodesWithText(roundTitle).fetchSemanticsNodes().isNotEmpty()
+        }
+        rule.onNodeWithText(roundTitle).assertExists()
     }
 
     @Test

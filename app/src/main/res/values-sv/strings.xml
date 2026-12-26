@@ -26,6 +26,7 @@
   <string name="decrease">Minska %1$s</string>
 
   <string name="start_tournament">Starta turnering</string>
+  <string name="planning_rounds">Planerar omgångar…</string>
 
   <string name="round_title">Omgång %1$d av %2$d</string>
   <string name="round_subtitle">%1$d poäng per match</string>

@@ -26,6 +26,7 @@
   <string name="decrease">Decrease %1$s</string>
 
   <string name="start_tournament">Start tournament</string>
+  <string name="planning_rounds">Planning rounds…</string>
 
   <string name="round_title">Round %1$d of %2$d</string>
   <string name="round_subtitle">%1$d points per match</string>

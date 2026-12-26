@@ -23,9 +23,12 @@ fun AppRoot(
 ) {
     val tournament by tournamentViewModel.state.collectAsState()
     when (val state = tournament) {
-        Tournament.Setup -> Setup(setupViewModel) {
-            appViewModel.select(TournamentTab.ROUND)
-            tournamentViewModel.start(it)
+        Tournament.Setup -> {
+            val isPlanning by tournamentViewModel.isPlanning.collectAsState()
+            Setup(setupViewModel, isPlanning) {
+                appViewModel.select(TournamentTab.ROUND)
+                tournamentViewModel.start(it)
+            }
         }
 
         is Tournament.InRound -> InRound(state.progress, appViewModel, tournamentViewModel)
@@ -35,7 +38,7 @@ fun AppRoot(
 }
 
 @Composable
-private fun Setup(viewModel: SetupViewModel, onStart: (TournamentConfig) -> Unit) {
+private fun Setup(viewModel: SetupViewModel, isPlanning: Boolean, onStart: (TournamentConfig) -> Unit) {
     val state by viewModel.state.collectAsState()
     SetupScreen(
         state = state,
@@ -45,7 +48,8 @@ private fun Setup(viewModel: SetupViewModel, onStart: (TournamentConfig) -> Unit
         onCourtsChange = viewModel::changeCourts,
         onPointsChange = viewModel::changePoints,
         onRoundsChange = viewModel::changeRounds,
-        onStart = { state.config?.let(onStart) }
+        onStart = { state.config?.let(onStart) },
+        isPlanning = isPlanning
     )
 }
 
