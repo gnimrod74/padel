@@ -54,6 +54,19 @@ class PlayerNameValidatorTest {
     }
 
     @Test
+    fun `validate - should return no errors - when a name has 15 characters and surrounding spaces`() {
+        assertEquals(emptyList<SetupError>(), validator.validate(listOf("  ${"a".repeat(15)}  ")))
+    }
+
+    @Test
+    fun `validate - should report too long name with its index - when a name has 16 characters`() {
+        assertEquals(
+            listOf<SetupError>(SetupError.NameTooLong(index = 1, max = 15)),
+            validator.validate(listOf("Anna", "a".repeat(16)))
+        )
+    }
+
+    @Test
     fun `validate - should return no errors - when the list is empty`() {
         assertEquals(emptyList<SetupError>(), validator.validate(emptyList()))
     }

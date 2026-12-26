@@ -3,6 +3,8 @@ package se.consid.paddla.domain.setup
 /** Default values and limits for a new tournament (FR-2..5). */
 object SetupDefaults {
     const val MIN_PLAYERS = 5
+    const val MAX_PLAYERS = 32
+    const val MAX_NAME_LENGTH = 15
     const val PLAYERS_PER_COURT = 4
     const val DEFAULT_POINTS_PER_MATCH = 24
     const val MIN_POINTS_PER_MATCH = 1

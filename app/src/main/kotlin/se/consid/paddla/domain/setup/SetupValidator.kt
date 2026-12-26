@@ -36,9 +36,10 @@ class SetupValidator(private val nameValidator: PlayerNameValidator = PlayerName
         )
     }
 
-    private fun playerCountErrors(count: Int): List<SetupError> {
-        if (count >= SetupDefaults.MIN_PLAYERS) return emptyList()
-        return listOf(SetupError.TooFewPlayers(SetupDefaults.MIN_PLAYERS - count))
+    private fun playerCountErrors(count: Int): List<SetupError> = when {
+        count < SetupDefaults.MIN_PLAYERS -> listOf(SetupError.TooFewPlayers(SetupDefaults.MIN_PLAYERS - count))
+        count > SetupDefaults.MAX_PLAYERS -> listOf(SetupError.TooManyPlayers(SetupDefaults.MAX_PLAYERS))
+        else -> emptyList()
     }
 
     private fun courtsErrors(playerCount: Int, courts: Int): List<SetupError> {

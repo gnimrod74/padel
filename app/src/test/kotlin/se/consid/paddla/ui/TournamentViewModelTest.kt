@@ -1,17 +1,39 @@
 package se.consid.paddla.ui
 
 import kotlin.random.Random
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import se.consid.paddla.domain.round.TournamentPlanner
 import se.consid.paddla.domain.round.config
 import se.consid.paddla.domain.scoring.Side
 import se.consid.paddla.domain.tournament.Tournament
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class TournamentViewModelTest {
-    private val viewModel = TournamentViewModel(TournamentPlanner(Random(1)))
+    /** Runs planning at once, so a tournament has started when start returns. */
+    private val immediate = UnconfinedTestDispatcher()
+    private val viewModel = TournamentViewModel(TournamentPlanner(Random(1)), immediate)
+
+    /** Holds planning back until the scheduler is advanced. */
+    private val scheduler = TestCoroutineScheduler()
+    private val slowViewModel = TournamentViewModel(TournamentPlanner(Random(1)), StandardTestDispatcher(scheduler))
+
+    @Before
+    fun setMainDispatcher() = Dispatchers.setMain(immediate)
+
+    @After
+    fun resetMainDispatcher() = Dispatchers.resetMain()
 
     private fun state() = when (val tournament = viewModel.state.value) {
         is Tournament.InRound -> tournament.progress
@@ -32,6 +54,35 @@ class TournamentViewModelTest {
 
         assertEquals(1, state().current.number)
         assertFalse(state().isLastRound)
+    }
+
+    @Test
+    fun `start - should report planning - when the rounds are not ready yet`() {
+        slowViewModel.start(config(5))
+
+        assertTrue(slowViewModel.isPlanning.value)
+        assertEquals(Tournament.Setup, slowViewModel.state.value)
+    }
+
+    @Test
+    fun `start - should be ignored - when planning is in progress`() {
+        slowViewModel.start(config(5))
+
+        slowViewModel.start(config(8))
+        scheduler.advanceUntilIdle()
+
+        val running = slowViewModel.state.value as Tournament.InRound
+        assertEquals(5, running.progress.config.players.size)
+    }
+
+    @Test
+    fun `start - should stop reporting planning - when the first round is shown`() {
+        slowViewModel.start(config(5))
+
+        scheduler.advanceUntilIdle()
+
+        assertFalse(slowViewModel.isPlanning.value)
+        assertTrue(slowViewModel.state.value is Tournament.InRound)
     }
 
     @Test

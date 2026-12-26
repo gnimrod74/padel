@@ -32,7 +32,8 @@ data class SetupUiState(
     val pointsPerMatch: Int get() = result.settings.pointsPerMatch
     val rounds: Int get() = result.settings.rounds
 
-    val canAdd: Boolean get() = draft.isNotBlank()
+    val isFull: Boolean get() = playerCount >= SetupDefaults.MAX_PLAYERS
+    val canAdd: Boolean get() = draft.isNotBlank() && !isFull
     val missingPlayers: Int
         get() = (result as? SetupResult.Invalid)?.errors
             ?.filterIsInstance<SetupError.TooFewPlayers>()?.firstOrNull()?.missing ?: 0
@@ -49,11 +50,12 @@ data class SetupUiState(
     /** The tournament to start, or null while the setup is not valid. */
     val config: TournamentConfig? get() = (result as? SetupResult.Valid)?.config
 
-    fun withDraft(text: String): SetupUiState = copy(draft = text, duplicateDraft = null)
+    fun withDraft(text: String): SetupUiState =
+        copy(draft = text.cutTo(SetupDefaults.MAX_NAME_LENGTH), duplicateDraft = null)
 
     fun withPlayerAdded(): SetupUiState {
         val name = draft.trim()
-        if (name.isEmpty()) return this
+        if (name.isEmpty() || isFull) return this
         val isDuplicate = nameValidator.validate(names + name).any { it is SetupError.DuplicateName }
         return if (isDuplicate) {
             copy(duplicateDraft = name)
@@ -75,4 +77,11 @@ data class SetupUiState(
     fun withRoundsChanged(delta: Int): SetupUiState = copy(
         roundsOverride = (rounds + delta).coerceIn(SetupDefaults.MIN_ROUNDS, SetupDefaults.MAX_ROUNDS)
     )
+}
+
+/** At most [length] characters, without splitting a character that takes two, such as an emoji. */
+private fun String.cutTo(length: Int): String {
+    if (this.length <= length) return this
+    val end = if (this[length - 1].isHighSurrogate()) length - 1 else length
+    return take(end)
 }

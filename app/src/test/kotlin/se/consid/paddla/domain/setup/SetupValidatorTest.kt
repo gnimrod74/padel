@@ -174,8 +174,16 @@ class SetupValidatorTest {
     }
 
     @Test
-    fun `validate - should accept the default rounds - when they exceed the maximum for chosen rounds`() {
-        assertEquals(100, validConfig(SetupInput(names(101))).rounds)
+    fun `validate - should accept the maximum number of players - when there are 32 players`() {
+        val config = validConfig(SetupInput(names(32)))
+
+        assertEquals(8, config.courts)
+        assertEquals(31, config.rounds)
+    }
+
+    @Test
+    fun `validate - should report too many players - when there are 33 players`() {
+        assertEquals(listOf<SetupError>(SetupError.TooManyPlayers(32)), errors(SetupInput(names(33))))
     }
 
     @Test

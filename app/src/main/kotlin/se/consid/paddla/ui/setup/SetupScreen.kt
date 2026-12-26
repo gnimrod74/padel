@@ -35,7 +35,8 @@ fun SetupScreen(
     onCourtsChange: (Int) -> Unit,
     onPointsChange: (Int) -> Unit,
     onRoundsChange: (Int) -> Unit,
-    onStart: () -> Unit
+    onStart: () -> Unit,
+    isPlanning: Boolean = false
 ) {
     val scrollState = rememberScrollState()
     // Show the duplicate-name message, which sits below the list of players.
@@ -62,7 +63,7 @@ fun SetupScreen(
         }
         Button(
             onClick = onStart,
-            enabled = state.config != null,
+            enabled = state.config != null && !isPlanning,
             modifier = Modifier
                 .fillMaxWidth()
                 .navigationBarsPadding()
@@ -71,4 +72,5 @@ fun SetupScreen(
             Text(stringResource(R.string.start_tournament))
         }
     }
+    if (isPlanning) PlanningDialog()
 }

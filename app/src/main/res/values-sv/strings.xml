@@ -13,6 +13,7 @@
   </plurals>
   <string name="error_duplicate_name">”%1$s” finns redan i listan.</string>
   <string name="error_too_few_players">Minst %1$d spelare behövs (%2$d till).</string>
+  <string name="max_players_reached">Högst %1$d spelare.</string>
 
   <string name="settings_title">Inställningar</string>
   <string name="courts">Banor</string>
@@ -25,6 +26,7 @@
   <string name="decrease">Minska %1$s</string>
 
   <string name="start_tournament">Starta turnering</string>
+  <string name="planning_rounds">Planerar omgångar…</string>
 
   <string name="round_title">Omgång %1$d av %2$d</string>
   <string name="round_subtitle">%1$d poäng per match</string>

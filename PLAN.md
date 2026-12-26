@@ -229,6 +229,18 @@ From [docs/exercises/EXCERCISE_2_2.md](docs/exercises/EXCERCISE_2_2.md), branch 
 - Not verified: CI on GitHub, a Windows build, Android Studio sync, and `connectedDebugAndroidTest` with a device
   (it may need more checksums).
 
+### 2026-12-26 - Setup limits and background planning (review issues 1 and 2)
+From [docs/exercises/EXCERCISE_2_3.md](docs/exercises/EXCERCISE_2_3.md), branch `feature/setup-limits-and-planning`.
+- At most 32 players and 15 characters per name. The name field stops at the limit, the 33rd player is refused, and
+  long names are cut with "…" in the player list.
+- Rounds are planned on `Dispatchers.Default` behind a dialog that cannot be dismissed.
+- Added `kotlinx-coroutines-test` 1.9.0 for unit tests (approved by the user). Its checksums were already listed.
+- Verified: `build ktlintCheck assembleDebugAndroidTest` with the normal and an empty Gradle home, and 21 UI tests.
+  On the emulator at the largest font: 32 long names, the planning dialog, and rotation right after Start.
+- Planning 32 players, 8 courts and 31 rounds takes about 0.7 s (1.0 s the first time; debug build, emulator).
+- Not verified: a real phone. With long, wide names at the largest font, the court cards wrap names over several
+  lines.
+
 ## Updating checksums
 - **Dependency change:** run
   `bash gradlew --write-verification-metadata sha256 build ktlintCheck assembleDebugAndroidTest` and review the diff.
@@ -240,10 +252,11 @@ From [docs/exercises/EXCERCISE_2_2.md](docs/exercises/EXCERCISE_2_2.md), branch 
 ## Open items and notes
 - **No way to abandon a tournament** before the last round, other than closing the app. Not in the requirements.
 - **Setup in landscape** is the portrait layout, scrolling.
-- **Planning runs on the UI thread** (about 0.8 s on the emulator, see step 5). Not yet tried on a phone.
+- **Planning** has not been timed on a phone.
 - **Duplicate player names** are treated as the same name ignoring case and surrounding whitespace (as in the
   error mockup). Implemented in step 3; confirmed by the user.
-- **Setup value ranges (step 3, confirmed by the user 2026-12-16):** courts 1..players/4, points per match 1..99, rounds 1..99. Courts
+- **Setup value ranges (step 3, confirmed by the user 2026-12-16):** courts 1..players/4, points per match 1..99, rounds 1..99. At most 32 players and
+  15 characters per name (confirmed by the user 2026-12-26). Courts
   cannot exceed what the players fill, so surplus players always sit out rather than courts going unused.
 - **Running Gradle:** in WSL: `bash gradlew build ktlintCheck` (`gradlew` is not executable in git).
 - **Environment:** Android SDK in `~/Android/Sdk` (platform 37.1), SDK path in the git-ignored `local.properties`.
@@ -258,6 +271,7 @@ Changes to this plan and to project decisions, newest first.
 
 | Date | Change | Reason |
 |------|--------|--------|
+| 2026-12-26 | Added limits of 32 players and 15 characters per name; planning moved off the UI thread; added `kotlinx-coroutines-test`. | Code review issues 1 and 2. |
 | 2026-12-26 | Pinned CI actions to commit SHAs, added Dependabot for them, and added checksum verification of Gradle and dependencies. | Security review findings 1 and 2. |
 | 2026-12-26 | Step 8: two-column Final standings and compact landscape score dialog; darker silver and bronze steps than the mockup. | Usability in landscape; contrast. |
 | 2026-12-25 | Step 7: added a Finish tournament button; New tournament keeps the players and settings. | FR-12 needs the last round to stay correctable; the same group often plays again. |
