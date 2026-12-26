@@ -7,7 +7,7 @@ import org.junit.Test
 class SitOutRotationTest {
     private val players = players(5)
 
-    private fun satOut(vararg indices: Int) = Round(1, emptyList(), indices.map { players[it] })
+    private fun satOut(vararg indices: Int) = indices.map { players[it] }
 
     @Test
     fun `select - should pick nobody - when the count is zero`() {

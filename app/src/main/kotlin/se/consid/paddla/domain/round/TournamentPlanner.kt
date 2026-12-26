@@ -30,11 +30,9 @@ class TournamentPlanner(private val random: Random = Random.Default) {
 
     private fun sitOuts(players: List<Player>, config: TournamentConfig): List<List<Player>> {
         val rotation = SitOutRotation(random)
-        val rounds = mutableListOf<Round>()
-        repeat(config.rounds) {
-            rounds += Round(it + 1, emptyList(), rotation.select(players, rounds, config.sitOutPerRound))
-        }
-        return rounds.map { it.sittingOut }
+        val sitOuts = mutableListOf<List<Player>>()
+        repeat(config.rounds) { sitOuts += rotation.select(players, sitOuts, config.sitOutPerRound) }
+        return sitOuts
     }
 
     /**
