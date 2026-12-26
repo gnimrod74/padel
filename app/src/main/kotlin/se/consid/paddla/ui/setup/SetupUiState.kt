@@ -24,17 +24,20 @@ data class SetupUiState(
     val pointsOverride: Int? = null,
     val roundsOverride: Int? = null
 ) {
+    private val result = validator.validate(SetupInput(names, courtsOverride, pointsOverride, roundsOverride))
+
     val playerCount: Int get() = names.size
-    val maxCourts: Int get() = SetupDefaults.maxCourts(playerCount)
-    val courts: Int get() = courtsOverride?.coerceAtMost(maxCourts) ?: SetupDefaults.defaultCourts(playerCount)
-    val pointsPerMatch: Int get() = pointsOverride ?: SetupDefaults.DEFAULT_POINTS_PER_MATCH
-    val rounds: Int
-        get() = roundsOverride ?: SetupDefaults.defaultRounds(playerCount).coerceAtLeast(SetupDefaults.MIN_ROUNDS)
+    val maxCourts: Int get() = result.settings.maxCourts
+    val courts: Int get() = result.settings.courts
+    val pointsPerMatch: Int get() = result.settings.pointsPerMatch
+    val rounds: Int get() = result.settings.rounds
 
     val canAdd: Boolean get() = draft.isNotBlank()
-    val missingPlayers: Int get() = (SetupDefaults.MIN_PLAYERS - playerCount).coerceAtLeast(0)
+    val missingPlayers: Int
+        get() = (result as? SetupResult.Invalid)?.errors
+            ?.filterIsInstance<SetupError.TooFewPlayers>()?.firstOrNull()?.missing ?: 0
     val showMissingPlayers: Boolean get() = playerCount > 0 && missingPlayers > 0
-    val sitOutPerRound: Int get() = if (missingPlayers > 0) 0 else SetupDefaults.sitOutCount(playerCount, courts)
+    val sitOutPerRound: Int get() = result.settings.sitOutPerRound
 
     val canDecreaseCourts: Boolean get() = courts > 1
     val canIncreaseCourts: Boolean get() = courts < maxCourts
@@ -44,8 +47,7 @@ data class SetupUiState(
     val canIncreaseRounds: Boolean get() = rounds < SetupDefaults.MAX_ROUNDS
 
     /** The tournament to start, or null while the setup is not valid. */
-    val config: TournamentConfig?
-        get() = (validator.validate(input()) as? SetupResult.Valid)?.config
+    val config: TournamentConfig? get() = (result as? SetupResult.Valid)?.config
 
     fun withDraft(text: String): SetupUiState = copy(draft = text, duplicateDraft = null)
 
@@ -73,6 +75,4 @@ data class SetupUiState(
     fun withRoundsChanged(delta: Int): SetupUiState = copy(
         roundsOverride = (rounds + delta).coerceIn(SetupDefaults.MIN_ROUNDS, SetupDefaults.MAX_ROUNDS)
     )
-
-    private fun input() = SetupInput(names, courts, pointsOverride, roundsOverride)
 }

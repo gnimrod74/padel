@@ -89,11 +89,8 @@ class SetupValidatorTest {
     }
 
     @Test
-    fun `validate - should report courts out of range - when courts exceed players divided by 4`() {
-        assertEquals(
-            listOf<SetupError>(SetupError.CourtsOutOfRange(min = 1, max = 2)),
-            errors(SetupInput(names(9), courts = 3))
-        )
+    fun `validate - should cap the courts - when courts exceed players divided by 4`() {
+        assertEquals(2, validConfig(SetupInput(names(9), courts = 3)).courts)
     }
 
     @Test
@@ -152,6 +149,33 @@ class SetupValidatorTest {
         val result = errors(SetupInput(names(3), courts = 2))
 
         assertEquals(listOf<SetupError>(SetupError.TooFewPlayers(2)), result)
+    }
+
+    @Test
+    fun `validate - should resolve the settings - when there are no players`() {
+        val settings = validator.validate(SetupInput(emptyList())).settings
+
+        val expected = SetupSettings(courts = 0, maxCourts = 0, pointsPerMatch = 24, rounds = 1, sitOutPerRound = 0)
+
+        assertEquals(expected, settings)
+    }
+
+    @Test
+    fun `validate - should report no sit-outs - when there are too few players`() {
+        assertEquals(0, validator.validate(SetupInput(names(3))).settings.sitOutPerRound)
+    }
+
+    @Test
+    fun `validate - should keep the chosen values in the settings - when the input is invalid`() {
+        val settings = validator.validate(SetupInput(names(3), pointsPerMatch = 32, rounds = 6)).settings
+
+        assertEquals(32, settings.pointsPerMatch)
+        assertEquals(6, settings.rounds)
+    }
+
+    @Test
+    fun `validate - should accept the default rounds - when they exceed the maximum for chosen rounds`() {
+        assertEquals(100, validConfig(SetupInput(names(101))).rounds)
     }
 
     @Test
