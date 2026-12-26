@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -18,7 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -54,11 +56,14 @@ private fun PlayerRow(name: String, onRemove: () -> Unit) {
         Text(text = name, style = MaterialTheme.typography.bodyLarge)
         IconButton(
             onClick = onRemove,
-            modifier = Modifier
-                .size(40.dp)
-                .semantics { contentDescription = removeDescription }
+            modifier = Modifier.semantics { contentDescription = removeDescription }
         ) {
-            Text(text = "✕", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(
+                text = "✕",
+                modifier = Modifier.clearAndSetSemantics {
+                },
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -108,7 +113,7 @@ private fun PlayersMessages(state: SetupUiState) {
 private fun Message(text: String, isError: Boolean) {
     Text(
         text = text,
-        modifier = Modifier.padding(top = 6.dp),
+        modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
         style = MaterialTheme.typography.bodySmall,
         color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
     )

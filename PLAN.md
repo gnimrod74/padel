@@ -18,7 +18,7 @@ change log of changes to this plan. Requirements are in [REQUIREMENTS.md](REQUIR
 - Commits use the repo-local git identity set for this project; pushing and pull requests are done by the user.
 
 ## Status overview
-Last updated: 2026-12-25
+Last updated: 2026-12-26
 
 | # | Step | Branch | Status | Date | Commit |
 |---|------|--------|--------|------|--------|
@@ -29,10 +29,10 @@ Last updated: 2026-12-25
 | 4 | Setup screen | `feature/setup-screen` | Done, merged (PR #7) | 2026-12-16 | `bb0de4e` |
 | 5 | Round generator and Round screen | `feature/round-generator` | Done, merged (PR #8) | 2026-12-23 | `05df287` |
 | 6 | Scoring, standings and Leaderboard | `feature/scoring-standings` | Done, merged (PR #9) | 2026-12-25 | `7c40508` |
-| 7 | Tournament flow and Final standings | `feature/tournament-flow` | Done, not yet pushed | 2026-12-25 | |
-| 8 | Landscape, localization, hardening | `feature/polish` | Not started | | |
+| 7 | Tournament flow and Final standings | `feature/tournament-flow` | Done, merged (PR #10) | 2026-12-25 | `0e2c5c2` |
+| 8 | Landscape, localization, hardening | `feature/polish` | Done, not yet pushed | 2026-12-26 | |
 
-Next up: step 8, Landscape, localization, hardening (waiting for the user's go-ahead).
+All planned steps are done. Remaining items are listed under "Open items and notes".
 
 ## Plan
 Each step ends with something that can be shown or tested. Plan approved 2026-12-09, revised 2026-12-16: each
@@ -203,12 +203,23 @@ pass, short manual test script in `docs/`.
   with 5, 8 and 10 players, where the final points matched the matches played; final screen checked in English
   portrait and Swedish landscape.
 
+### 2026-12-26 - Step 8: Landscape, localization, hardening
+- Landscape: Round and Leaderboard in two columns as in the mockups; Final standings also in two columns (no mockup);
+  a compact score dialog that stays above the keyboard.
+- Swedish was already complete; added a test that both languages use the same format arguments.
+- Accessibility: screen titles are headings, scores, leaderboard lines and steppers have spoken descriptions,
+  decorative symbols are skipped, setup messages are announced, larger contrast on the silver and bronze steps, and
+  two layout fixes for the largest font size.
+- Launcher icon: an adaptive icon with a ball, with a monochrome variant.
+- [docs/manual-test.md](docs/manual-test.md): manual test script, including the process death behaviour.
+- Verified: `gradlew build ktlintCheck` (127 unit tests) and 21 UI tests successful; on the emulator: landscape
+  screens, largest font size, launcher icon, and `am kill` (app reopens on an empty Setup screen).
+- Not verified: TalkBack was not listened to. The manual script was not run in full.
+
 ## Open items and notes
-- **Landscape layout (step 8):** only one court fits above the Round screen footer, and the keyboard covers the
-  score dialog's buttons (the keyboard's Done key saves).
 - **No way to abandon a tournament** before the last round, other than closing the app. Not in the requirements.
-- **Status bar contrast:** fixed in step 4 (dark green header behind the status bar, light status bar icons).
-- **Launcher icon:** none yet. Add in step 8.
+- **Setup in landscape** is the portrait layout, scrolling.
+- **Planning runs on the UI thread** (about 0.8 s on the emulator, see step 5). Not yet tried on a phone.
 - **Duplicate player names** are treated as the same name ignoring case and surrounding whitespace (as in the
   error mockup). Implemented in step 3; confirmed by the user.
 - **Setup value ranges (step 3, confirmed by the user 2026-12-16):** courts 1..players/4, points per match 1..99, rounds 1..99. Courts
@@ -225,6 +236,7 @@ Changes to this plan and to project decisions, newest first.
 
 | Date | Change | Reason |
 |------|--------|--------|
+| 2026-12-26 | Step 8: two-column Final standings and compact landscape score dialog; darker silver and bronze steps than the mockup. | Usability in landscape; contrast. |
 | 2026-12-25 | Step 7: added a Finish tournament button; New tournament keeps the players and settings. | FR-12 needs the last round to stay correctable; the same group often plays again. |
 | 2026-12-25 | Step 6: chose the head-to-head definition; added a navigation rail in landscape. | FR-15 did not define head-to-head; the landscape mockups had no navigation. |
 | 2026-12-23 | Step 5: all rounds are planned at Start instead of one at a time; FR-9 and FR-12 reworded to "shown". | User request, to reduce uneven opponents. |

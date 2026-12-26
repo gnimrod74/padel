@@ -29,7 +29,7 @@ fun courtTag(court: Int): String = "court-$court"
 
 /** One match: the two teams facing each other, with their scores. */
 @Composable
-fun CourtCard(match: Match, result: MatchResult?, onScoreClick: (Side) -> Unit) {
+fun CourtCard(match: Match, result: MatchResult?, showHint: Boolean, onScoreClick: (Side) -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth().testTag(courtTag(match.court)),
         shape = RoundedCornerShape(14.dp),
@@ -37,9 +37,13 @@ fun CourtCard(match: Match, result: MatchResult?, onScoreClick: (Side) -> Unit) 
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
     ) {
         Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Caption(stringResource(R.string.court_title, match.court))
-                Caption(stringResource(if (result == null) R.string.waiting_for_score else R.string.score_entered))
+                Caption(
+                    text = stringResource(if (result == null) R.string.waiting_for_score else R.string.score_entered),
+                    modifier = Modifier.weight(1f),
+                    textAlign = TextAlign.End
+                )
             }
             Row(
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
@@ -55,26 +59,33 @@ fun CourtCard(match: Match, result: MatchResult?, onScoreClick: (Side) -> Unit) 
                 ScoreBox(match.court, Side.AWAY, match.away.label, result) { onScoreClick(Side.AWAY) }
                 TeamNames(match.away, TextAlign.End, Modifier.weight(1f))
             }
-            Text(
-                text = if (result == null) {
-                    stringResource(R.string.score_hint_empty)
-                } else {
-                    stringResource(R.string.score_hint_entered, result.total, result.enteredScore)
-                },
-                modifier = Modifier.padding(top = 8.dp),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (showHint) ScoreHint(result)
         }
     }
+}
+
+@Composable
+private fun ScoreHint(result: MatchResult?) {
+    Text(
+        text = if (result == null) {
+            stringResource(R.string.score_hint_empty)
+        } else {
+            stringResource(R.string.score_hint_entered, result.total, result.enteredScore)
+        },
+        modifier = Modifier.padding(top = 8.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
 }
 
 val Team.label: String get() = players.joinToString(" & ") { it.name }
 
 @Composable
-private fun Caption(text: String) {
+private fun Caption(text: String, modifier: Modifier = Modifier, textAlign: TextAlign? = null) {
     Text(
         text = text.uppercase(),
+        modifier = modifier,
+        textAlign = textAlign,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
