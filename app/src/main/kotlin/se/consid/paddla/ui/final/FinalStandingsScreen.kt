@@ -3,6 +3,7 @@ package se.consid.paddla.ui.final
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
@@ -26,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import se.consid.paddla.R
 import se.consid.paddla.domain.tournament.TournamentProgress
 import se.consid.paddla.ui.AppHeader
+import se.consid.paddla.ui.isLandscape
 import se.consid.paddla.ui.leaderboard.StandingsTable
 import se.consid.paddla.ui.leaderboard.TableCard
 
@@ -39,29 +41,62 @@ fun FinalStandingsScreen(progress: TournamentProgress, onNewTournament: () -> Un
             title = stringResource(R.string.final_title),
             subtitle = pluralStringResource(R.plurals.tournament_complete, rounds, rounds)
         )
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            if (podium.top.isNotEmpty()) TableCard { PodiumCard(podium.top) }
-            if (podium.rest.isNotEmpty()) TableCard { StandingsTable(podium.rest) }
-        }
-        Button(
-            onClick = onNewTournament,
-            modifier = Modifier
-                .fillMaxWidth()
-                .navigationBarsPadding()
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.secondary,
-                contentColor = MaterialTheme.colorScheme.onBackground
+        val body = Modifier
+            .weight(1f)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+        if (isLandscape()) {
+            Row(
+                modifier = body.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    Winners(podium)
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                        Others(podium)
+                    }
+                    NewTournamentButton(onNewTournament, Modifier.padding(top = 8.dp))
+                }
+            }
+        } else {
+            Column(
+                modifier = body
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Winners(podium)
+                Others(podium)
+            }
+            NewTournamentButton(
+                onNewTournament,
+                Modifier.navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp)
             )
-        ) {
-            Text(stringResource(R.string.new_tournament))
         }
+    }
+}
+
+@Composable
+private fun Winners(podium: Podium) {
+    if (podium.top.isNotEmpty()) TableCard { PodiumCard(podium.top) }
+}
+
+@Composable
+private fun Others(podium: Podium) {
+    if (podium.rest.isNotEmpty()) TableCard { StandingsTable(podium.rest) }
+}
+
+@Composable
+private fun NewTournamentButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.fillMaxWidth(),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.secondary,
+            contentColor = MaterialTheme.colorScheme.onBackground
+        )
+    ) {
+        Text(stringResource(R.string.new_tournament))
     }
 }

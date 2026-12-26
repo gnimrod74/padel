@@ -1,6 +1,5 @@
 package se.consid.paddla.ui
 
-import android.content.res.Configuration
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -21,9 +20,9 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import se.consid.paddla.R
 
 fun tabTag(tab: TournamentTab): String = "tab-$tab"
@@ -46,7 +45,7 @@ private val TournamentTab.icon: String
  */
 @Composable
 fun TournamentScaffold(selected: TournamentTab, onSelect: (TournamentTab) -> Unit, content: @Composable () -> Unit) {
-    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val landscape = isLandscape()
     Row(modifier = Modifier.fillMaxSize()) {
         if (landscape) SideRail(selected, onSelect)
         Column(modifier = Modifier.weight(1f)) {
@@ -64,6 +63,12 @@ private fun besideRail(): Modifier = Modifier
     .consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start))
     .navigationBarsPadding()
 
+/** The label names the tab, so a screen reader should skip the emoji. */
+@Composable
+private fun TabIcon(tab: TournamentTab) {
+    Text(tab.icon, modifier = Modifier.clearAndSetSemantics {})
+}
+
 @Composable
 private fun SideRail(selected: TournamentTab, onSelect: (TournamentTab) -> Unit) {
     NavigationRail(containerColor = MaterialTheme.colorScheme.surface) {
@@ -71,7 +76,7 @@ private fun SideRail(selected: TournamentTab, onSelect: (TournamentTab) -> Unit)
             NavigationRailItem(
                 selected = it == selected,
                 onClick = { onSelect(it) },
-                icon = { Text(it.icon) },
+                icon = { TabIcon(it) },
                 label = { Text(stringResource(it.label)) },
                 modifier = Modifier.testTag(tabTag(it)),
                 colors = NavigationRailItemDefaults.colors(
@@ -90,7 +95,7 @@ private fun BottomBar(selected: TournamentTab, onSelect: (TournamentTab) -> Unit
             NavigationBarItem(
                 selected = it == selected,
                 onClick = { onSelect(it) },
-                icon = { Text(it.icon) },
+                icon = { TabIcon(it) },
                 label = { Text(stringResource(it.label)) },
                 modifier = Modifier.testTag(tabTag(it)),
                 colors = NavigationBarItemDefaults.colors(

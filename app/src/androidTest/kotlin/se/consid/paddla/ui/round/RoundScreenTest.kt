@@ -4,13 +4,13 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import androidx.annotation.StringRes
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.filterToOne
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -50,10 +50,8 @@ class RoundScreenTest {
     }
 
     private fun assertScore(court: Int, side: Side, score: String) {
-        rule.onNodeWithTag(scoreTag(court, side), useUnmergedTree = true)
-            .onChildren()
-            .filterToOne(hasText(score))
-            .assertExists()
+        rule.onNodeWithTag(scoreTag(court, side))
+            .assert(hasContentDescription(": $score", substring = true))
     }
 
     private fun finishButton() = rule.onNodeWithText(text(R.string.finish_tournament))
@@ -188,5 +186,44 @@ class RoundScreenTest {
         }
 
         rule.onNodeWithTag(SCORE_INPUT_TAG).assert(hasText("15"))
+    }
+
+    private fun rotateToLandscape() {
+        rule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
+        rule.waitUntil(timeoutMillis = 10_000) {
+            rule.activity.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        }
+    }
+
+    @Test
+    fun `round screen - should show courts and button at once - when in landscape`() {
+        start(9)
+
+        rotateToLandscape()
+
+        rule.onNodeWithTag(courtTag(1)).assertIsDisplayed()
+        rule.onNodeWithTag(courtTag(2)).assertIsDisplayed()
+        rule.onNodeWithText(text(R.string.sitting_out, ""), substring = true).assertIsDisplayed()
+        nextButton().assertIsDisplayed()
+    }
+
+    @Test
+    fun `leaderboard - should list every player - when in landscape`() {
+        start(9)
+        rotateToLandscape()
+
+        rule.onNodeWithTag(tabTag(TournamentTab.LEADERBOARD)).performClick()
+
+        (0 until 9).forEach { rule.onNodeWithTag(standingTag(it)).assertExists() }
+    }
+
+    @Test
+    fun `score dialog - should save - when in landscape`() {
+        start(5)
+        rotateToLandscape()
+
+        enter(1, Side.HOME, "15")
+
+        assertScore(1, Side.AWAY, "9")
     }
 }

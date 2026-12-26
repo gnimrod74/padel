@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +49,7 @@ fun StepperRow(
             )
         }
         val shape = RoundedCornerShape(10.dp)
+        val valueDescription = stringResource(R.string.value_description, label, value)
         Row(
             modifier = Modifier
                 .clip(shape)
@@ -63,7 +65,9 @@ fun StepperRow(
             ) {
                 Text(
                     text = value.toString(),
-                    modifier = Modifier.testTag(valueTag),
+                    modifier = Modifier
+                        .testTag(valueTag)
+                        .semantics { contentDescription = valueDescription },
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.bodyLarge
                 )
@@ -80,6 +84,6 @@ private fun StepperButton(symbol: String, description: String, enabled: Boolean,
         enabled = enabled,
         modifier = Modifier.semantics { contentDescription = description }
     ) {
-        Text(text = symbol, style = MaterialTheme.typography.titleMedium)
+        Text(text = symbol, modifier = Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.titleMedium)
     }
 }
