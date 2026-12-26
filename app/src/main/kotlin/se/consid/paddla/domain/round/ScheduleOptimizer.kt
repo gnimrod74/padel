@@ -9,13 +9,6 @@ private const val PARTNER_WEIGHT = 4
 private const val START_TEMPERATURE = 8.0
 private const val END_TEMPERATURE = 1.0
 
-/** A schedule (one seating per round) and its scores; repeated partners matter more than repeated opponents. */
-class ScoredSchedule(val seatings: List<IntArray>, val partnerScore: Int, val opponentScore: Int) :
-    Comparable<ScoredSchedule> {
-    override fun compareTo(other: ScoredSchedule): Int =
-        compareValuesBy(this, other, { it.partnerScore }, { it.opponentScore })
-}
-
 /**
  * Improves a whole schedule by simulated annealing: makes one swap in one round at a time, keeps changes that help
  * and, less and less often, changes that do not. Who sits out is never changed. The result is never worse than the
@@ -41,7 +34,7 @@ class ScheduleOptimizer(private val playerCount: Int, private val random: Random
             val newCost = cost(counts)
             if (newCost <= cost || random.nextDouble() < exp((cost - newCost) / temperature)) {
                 cost = newCost
-                if (isBetter(counts, best)) best = snapshot(seatings, counts)
+                if (best.isWorseThan(counts.partnerScore, counts.opponentScore)) best = snapshot(seatings, counts)
             } else {
                 swap(counts, seating, i, j, teams)
             }
@@ -75,9 +68,6 @@ class ScheduleOptimizer(private val playerCount: Int, private val random: Random
     }
 
     private fun cost(counts: PairingCounts) = counts.partnerScore * PARTNER_WEIGHT + counts.opponentScore
-
-    private fun isBetter(counts: PairingCounts, best: ScoredSchedule) = counts.partnerScore < best.partnerScore ||
-        (counts.partnerScore == best.partnerScore && counts.opponentScore < best.opponentScore)
 
     private fun snapshot(seatings: List<IntArray>, counts: PairingCounts) =
         ScoredSchedule(seatings.map { it.copyOf() }, counts.partnerScore, counts.opponentScore)
